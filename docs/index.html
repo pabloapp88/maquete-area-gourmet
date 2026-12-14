@@ -92,6 +92,21 @@ dialog button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid 
 .m3d{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
 @media(max-width:900px){.m3d{grid-template-columns:minmax(0,1fr)}}
 .stage{position:relative;height:min(68vh,620px);min-height:340px;border-radius:6px;overflow:hidden;background:#cfd6de;touch-action:none}
+.qbar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:3}
+.qbar::-webkit-scrollbar{display:none}
+.qbar button{flex:0 0 auto;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:#141414d9;color:#fff;font-size:15px;white-space:nowrap}
+.qbar button[aria-pressed=true]{background:var(--acc)}
+.qbar small{display:block;font-size:11px;opacity:.8;line-height:1}
+.sheet{position:absolute;left:8px;right:8px;bottom:60px;max-height:58%;overflow:auto;padding:12px;border-radius:10px;background:#141414ee;color:#fff;z-index:4}
+.sheet[hidden],.qbar[hidden]{display:none}
+.sheet h4{margin:0 0 8px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.sheet h4 button{min-height:36px;padding:0 12px;border:0;border-radius:999px;background:#ffffff22;color:#fff}
+.sheet .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.sheet .grid button{min-height:44px;border:1px solid #ffffff33;border-radius:8px;background:#ffffff12;color:#fff;font-size:15px}
+.sheet .grid button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.sheet input[type=range]{width:100%;min-height:44px;accent-color:var(--acc)}
+.sheet p{margin:6px 0 0;font-size:13px;opacity:.85}
+@media(max-width:900px){#m3d .top p{display:none}#m3d .top h1{font-size:22px;margin:0 0 8px}#m3d{padding-top:12px}.stage{height:calc(100svh - 130px);min-height:420px}.tools{top:8px;right:8px}.tools button{min-height:44px}}
 .stage canvas{display:block;width:100%;height:100%}
 .hud{position:absolute;left:10px;bottom:10px;padding:6px 10px;background:#000a;color:#fff;font-size:13px;border-radius:4px;pointer-events:none}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:#334;font-size:15px}
@@ -136,7 +151,7 @@ input[type=range]{accent-color:var(--acc)}
 <div class="top"><div><h1>Maquete 3D da área gourmet</h1>
 <p>Nas medidas do projeto. Clique nos atalhos para ir a cada parte. Um clique num ponto faz a maquete girar em volta dele; arraste para girar, role para aproximar na direção do mouse, duplo clique para chegar perto. Andar circula como se estivesse lá.</p></div></div>
 <div class="m3d">
-<div class="stage" id="stage"><div class="load" id="load">Carregando a maquete…</div><div class="hud" id="hud" hidden></div><div class="tools"><button id="edit" aria-pressed="false">Editar</button><button id="walk" aria-pressed="false">Andar</button><button id="hots" aria-pressed="true">Atalhos</button></div><div class="pad" id="pad" hidden><span></span><button data-key="w" aria-label="Andar para frente">▲</button><span></span><button data-key="a" aria-label="Andar para a esquerda">◀</button><button data-key="s" aria-label="Andar para trás">▼</button><button data-key="d" aria-label="Andar para a direita">▶</button></div><p class="walkhint" id="whint" hidden>Arraste para olhar · W A S D ou setas para andar · duplo clique para ir até o ponto</p></div>
+<div class="stage" id="stage"><div class="load" id="load">Carregando a maquete…</div><div class="hud" id="hud" hidden></div><div class="tools"><button id="edit" aria-pressed="false">Editar</button><button id="walk" aria-pressed="false">Andar</button><button id="hots" aria-pressed="true">Atalhos</button></div><div class="pad" id="pad" hidden><span></span><button data-key="w" aria-label="Andar para frente">▲</button><span></span><button data-key="a" aria-label="Andar para a esquerda">◀</button><button data-key="s" aria-label="Andar para trás">▼</button><button data-key="d" aria-label="Andar para a direita">▶</button></div><div class="qbar" id="qbar"><button data-q="views">Vistas</button><button data-q="hour">Hora <small id="qh">09:00</small></button><button data-q="lights">Luzes <small id="ql">auto</small></button><button data-q="proj" aria-pressed="false">Projetor</button><button data-q="gate" aria-pressed="false">Portão</button><button data-q="render">Render</button></div><div class="sheet" id="sheet" hidden></div><p class="walkhint" id="whint" hidden>Arraste para olhar · W A S D ou setas para andar · duplo clique para ir até o ponto</p></div>
 <div class="panel">
 <button class="rt" id="rt" aria-pressed="false">Renderizar esta vista</button>
 <p class="hint" id="rthint">Escolha o enquadramento na maquete e clique: o quadro parado é calculado com luz e reflexos reais. Mexer na câmera cancela e volta para a maquete.</p>
@@ -144,7 +159,7 @@ input[type=range]{accent-color:var(--acc)}
 <div><h3>Sol</h3>
 <div class="seg" id="dt"></div>
 <label class="hint" for="hr" style="display:block;margin-top:10px">Hora: <b id="hrv"></b></label>
-<input type="range" id="hr" min="5" max="19" step="0.25" value="9" style="width:100%;min-height:44px">
+<input type="range" id="hr" min="5" max="22" step="0.25" value="9" style="width:100%;min-height:44px">
 <p class="hint" id="sunr"></p>
 </div>
 <div><h3>Portão</h3><div class="seg" id="gt"></div></div>
@@ -249,6 +264,7 @@ const sheets=[
  ['img/marm-2.jpg','Marmoraria · bancada gourmet'],['img/marc-3.jpg','Marcenaria · prateleiras e armário'],['img/marc-4.jpg','Marcenaria · armário 2,01 m']
 ];
 const log=[
+ ['13/12/2026','Versão 10','Barra rápida sobre a maquete (Vistas, Hora com atalhos de manhã a noite, Luzes, Projetor, Portão, Render), pensada para o celular; maquete ocupa a tela no celular e abre o ângulo em pé; atalhos começam escondidos no celular. Mais leve: sombras só são recalculadas quando algo muda.'],
  ['13/12/2026','Versão 9','Botão Editar: clique num item para remover, mover, girar ou mudar a cor (fica salvo no navegador, com opção de desfazer). Portão P01 refeito como porta de giro lateral, com opção de abrir. Plantas e vasos onde ficava a casa retirados.'],
  ['13/12/2026','Versão 8','Retiradas as portas no muro da divisa: lavanderia agora abre para o quintal ao lado da janela e o depósito abre pela lavanderia. Casa principal escondida (botão para mostrar). Giro mais suave: um clique escolhe o ponto em volta do qual a maquete gira, e o zoom vai na direção do mouse.'],
  ['13/12/2026','Versão 7','Lavabo, depósito e lavanderia refeitos pela planta baixa e pelas imagens da folha 03: portas no lugar certo (lavabo pela gourmet, depósito e lavanderia pela lateral), janela J01, bancada de freijó com cuba branca e espelho redondo, lavanderia com armário, máquina e varal. Plantas da parede do lavabo retiradas; no lugar, tela retrátil e projetor no teto, com botão para ligar.'],
@@ -340,6 +356,56 @@ $('pad').querySelectorAll('button').forEach(b=>{const k=b.dataset.key;b.addEvent
 $('walk').addEventListener('click',()=>m.setWalk($('walk').getAttribute('aria-pressed')!='true'));
 $('hots').addEventListener('click',()=>{const on=$('hots').getAttribute('aria-pressed')!='true';$('hots').setAttribute('aria-pressed',on);m.setHots(on)});
 rtBtn.addEventListener('click',()=>m.setRT(rtBtn.getAttribute('aria-pressed')!='true'));
+
+// ---------- barra rápida sobre a maquete (pensada para o celular): usa os mesmos controles do painel
+(function(){
+  const qbar=$('qbar'),sheet=$('sheet'),stage=$('stage');
+  const press=(id,k)=>{const b=[...$(id).querySelectorAll('button')].find(b=>b.dataset.k==k);if(b)b.click()};
+  const cur=id=>{const b=$(id).querySelector('[aria-pressed=true]');return b?b.dataset.k:null};
+  const close=()=>{sheet.hidden=true;sheet.dataset.k=''};
+  function open(k){
+    if(sheet.dataset.k==k&&!sheet.hidden){close();return}
+    sheet.dataset.k=k;sheet.hidden=false;
+    const head=t=>`<h4>${t}<button data-x>Fechar</button></h4>`;
+    if(k=='views'){
+      sheet.innerHTML=head('Ir para')+'<div class="grid">'+opts.v3.map(([v,n])=>`<button data-v="${v}" aria-pressed="${cur('v3')==v}">${n}</button>`).join('')+'</div>';
+    }else if(k=='hour'){
+      const pre=[[7,'Manhã'],[12,'Meio-dia'],[16,'Tarde'],[17.75,'Pôr do sol'],[20,'Noite']];
+      sheet.innerHTML=head('Hora do dia')+'<div class="grid">'+pre.map(([h,n])=>`<button data-h="${h}">${n} · ${fmtH(h)}</button>`).join('')+`</div><input type="range" id="qhr" min="5" max="22" step="0.25" value="${$('hr').value}" aria-label="Hora"><p id="qsun">${$('sunr')?$('sunr').textContent:''}</p>`;
+    }
+  }
+  sheet.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-x')){close();return}
+    if(b.dataset.v){press('v3',b.dataset.v);close();return}
+    if(b.dataset.h){setHour(+b.dataset.h);const r=$('qhr');if(r)r.value=b.dataset.h}
+  });
+  sheet.addEventListener('input',e=>{if(e.target.id=='qhr')setHour(+e.target.value)});
+  function setHour(h){const r=$('hr');r.value=h;r.dispatchEvent(new Event('input',{bubbles:true}))}
+  const sync=()=>{
+    $('qh').textContent=fmtH(+$('hr').value);
+    $('ql').textContent={auto:'auto',on:'acesas',off:'apagadas'}[cur('lz')]||'auto';
+    qbar.querySelector('[data-q=proj]').setAttribute('aria-pressed',cur('pj')=='on');
+    qbar.querySelector('[data-q=gate]').setAttribute('aria-pressed',cur('gt')=='1');
+    const qs=$('qsun');if(qs&&$('sunr'))qs.textContent=$('sunr').textContent;
+  };
+  $('hr').addEventListener('input',()=>setTimeout(sync));
+  qbar.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;
+    if(q=='views'||q=='hour')open(q);
+    else if(q=='lights'){const order=['auto','on','off'];press('lz',order[(order.indexOf(cur('lz'))+1)%3]);close()}
+    else if(q=='proj'){press('pj',cur('pj')=='on'?'off':'on');close()}
+    else if(q=='gate'){press('gt',cur('gt')=='1'?'0':'1');close()}
+    else if(q=='render'){close();$('rt').click()}
+    setTimeout(sync,50);
+  });
+  document.querySelector('.panel').addEventListener('click',()=>setTimeout(sync,50));
+  // no modo Editar ou Andar a barra sai da frente
+  new MutationObserver(()=>{const busy=$('edit').getAttribute('aria-pressed')=='true'||$('walk').getAttribute('aria-pressed')=='true';qbar.hidden=busy;if(busy)close()}).observe($('stage'),{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
+  // no celular os atalhos começam escondidos para não poluir a tela
+  if(matchMedia('(pointer: coarse)').matches&&$('hots').getAttribute('aria-pressed')=='true')$('hots').click();
+  sync();
+})();
 </script>
 </body>
 </html>

@@ -20,6 +20,8 @@ export function start(el, ui) {
 	renderer.toneMappingExposure = 1.0;
 	renderer.shadowMap.enabled = true;
 	renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+	renderer.shadowMap.autoUpdate = false;   // sombras só são recalculadas quando algo muda (sol, luzes, itens), não a cada giro de câmera
+	let shadowDirty = true;
 	el.appendChild(renderer.domElement);
 
 	const scene = new THREE.Scene();
@@ -35,7 +37,7 @@ export function start(el, ui) {
 	const tex = (n, rep = 1, srgb = true) => {
 		const t = loader.load('tex/' + n, () => { dirty(); });
 		t.wrapS = t.wrapT = THREE.RepeatWrapping;
-		t.anisotropy = 8;
+		t.anisotropy = LOW ? 4 : 8;
 		if (srgb) t.colorSpace = THREE.SRGBColorSpace;
 		t.repeat.set(rep, rep);
 		return t;
@@ -286,7 +288,7 @@ export function start(el, ui) {
 		const now = performance.now(), dt = Math.min(0.5, (now - (proj.t || now)) / 1000); proj.t = now;
 		if (proj.v === proj.want) return;
 		proj.v = proj.want ? Math.min(1, proj.v + Math.max(dt, 0.016) / 1.6) : Math.max(0, proj.v - Math.max(dt, 0.016) / 1.2);
-		applyProj(); need = true;
+		applyProj(); need = true; shadowDirty = true;
 		if (proj.v === proj.want && pt && rtOn && pt.scene) { pt.updateLights(); pt.updateMaterials(); }
 	}
 	applyProj();
@@ -508,12 +510,12 @@ export function start(el, ui) {
 	M.lamp.map = T_.rattan.clone(); M.lamp.map.repeat.set(6, 3); M.lamp.map.wrapS = M.lamp.map.wrapT = THREE.RepeatWrapping;
 	const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), M.bulb); bulb.position.copy(shade.position); pend.add(bulb);
 	cyl(0.004, 0.004, H - 2.0, M.black, tx, (H + 2.0) / 2, tz, 8, pend);
-	const pLight = new THREE.PointLight(0xffc27a, 0, 6, 2); pLight.position.copy(shade.position); pLight.castShadow = true; pLight.shadow.mapSize.set(512, 512); pend.add(pLight);
+	const pLight = new THREE.PointLight(0xffc27a, 0, 6, 2); pLight.position.copy(shade.position); pLight.castShadow = !LOW; pLight.shadow.mapSize.set(512, 512); pend.add(pLight);
 
 
 	// ---------- luz e céu
 	const sun = new THREE.DirectionalLight(0xffffff, 3);
-	sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+	sun.castShadow = true; sun.shadow.mapSize.set(LOW ? 1536 : 2048, LOW ? 1536 : 2048);
 	const sc = sun.shadow.camera; sc.left = -12; sc.right = 12; sc.top = 12; sc.bottom = -12; sc.near = 1; sc.far = 50;
 	sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4;
 	sun.target.position.set(LOTW / 2, 0, PATIO / 2);
@@ -613,11 +615,12 @@ export function start(el, ui) {
 		portao: { p: [2.9, 1.55, 5.9], t: [-0.15, 1.05, 5.2] },
 		corredor: { p: [0.5, 1.6, 5.7], t: [0.5, 1.3, 12] },
 		tela: { p: [2.3, 1.25, 3.45], t: [6.5, 1.65, 1.9] },
+		tela_p: { p: [1.7, 1.2, 3.45], t: [6.5, 1.55, 2.0] },
 		corredor2: { p: [9.2, 1.6, 5.7], t: [9.2, 1.3, 12] }
 	});
 	let fly = null;
 	function go(name, cutOverride) {
-		const v = VIEWS[name]; if (!v) return;
+		const v = (camera.aspect < 0.9 && VIEWS[name + '_p']) || VIEWS[name]; if (!v) return;
 		if (name.startsWith('corredor') && !houseG.visible) { houseG.visible = true; ui.onHouse && ui.onHouse(true); }
 		if (rtOn) setRT(false);
 		setCut(cutOverride ?? (name === 'planta' || name === 'maquete'));
@@ -731,7 +734,7 @@ export function start(el, ui) {
 		else if (a === 'mx' || a === 'mx-') e.dx = Math.round(((e.dx || 0) + (a === 'mx' ? 0.1 : -0.1)) * 100) / 100;
 		else if (a === 'mz' || a === 'mz-') e.dz = Math.round(((e.dz || 0) + (a === 'mz' ? 0.1 : -0.1)) * 100) / 100;
 		else if (a === 'reset') { delete edits[id]; location.reload(); return; }
-		applyEdit(sel); saveEdits();
+		applyEdit(sel); saveEdits(); shadowDirty = true;
 		if (e.del) select(null); else select(sel);
 		ui.onEdits && ui.onEdits(Object.keys(edits).length);
 	});
@@ -817,11 +820,11 @@ export function start(el, ui) {
 
 	// ---------- laço
 	let need = true;
-	function dirty() { need = true; if (pt && rtOn) pt.updateCamera(); }
+	function dirty() { need = true; shadowDirty = true; if (pt && rtOn) pt.updateCamera(); }
 	controls.addEventListener('change', () => { need = true; if (pt && rtOn) pt.updateCamera(); });
 	function resize() {
 		const w = el.clientWidth, h = el.clientHeight;
-		renderer.setSize(w, h); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+		renderer.setSize(w, h); composer.setSize(w, h); camera.aspect = w / h; camera.fov = camera.aspect < 0.9 ? 72 : 55; camera.updateProjectionMatrix();
 		if (pt) pt.updateCamera(); need = true;
 	}
 	const composer = new EffectComposer(renderer);
@@ -835,7 +838,7 @@ export function start(el, ui) {
 	const ro = new ResizeObserver(resize); ro.observe(el);
 	function loop() {
 		stepFly(); stepWalk(); stepProj();
-		if (gateSt.v !== gateSt.want) { gateSt.v = gateSt.want ? Math.min(1, gateSt.v + 0.03) : Math.max(0, gateSt.v - 0.03); setGateAng(); need = true; }
+		if (gateSt.v !== gateSt.want) { gateSt.v = gateSt.want ? Math.min(1, gateSt.v + 0.03) : Math.max(0, gateSt.v - 0.03); setGateAng(); need = true; shadowDirty = true; }
 		if (pivot.visible) { const k = (performance.now() - pivotT) / 1500; pivot.material.opacity = Math.max(0, 1 - k); if (k >= 1) pivot.visible = false; need = true; }
 		controls.update();
 		placeHots();
@@ -843,10 +846,11 @@ export function start(el, ui) {
 			if (pt.samples < MAXS) pt.renderSample(); else pt.pausePathTracing = true;
 			ui.onSamples && ui.onSamples(Math.floor(pt.samples), MAXS);
 		} else if (need) {
+			if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
 			composer.render(); need = false;
 		}
 		requestAnimationFrame(loop);
 	}
 	setSun(); go('mesa'); resize(); loop();
-	return { setEdit, clearEdits: () => { localStorage.removeItem(EK); location.reload(); }, setGate: on => { gateSt.want = on ? 1 : 0; need = true; }, setHouse: v => { houseG.visible = v; if (pt && rtOn && pt.scene) setRT(false); need = true; }, setProjector: on => { proj.want = on ? 1 : 0; if (rtOn) setRT(false); need = true; }, go, key: (k, on) => { keys[k] = on; }, setWalk, setHots: v => { showHots = v; need = true; }, setSun, solar, SITE, setRT, setFinish, setCut, get cut() { return cut; }, snapshot: () => renderer.domElement.toDataURL('image/jpeg', 0.92) };
+	return { setEdit, clearEdits: () => { localStorage.removeItem(EK); location.reload(); }, setGate: on => { gateSt.want = on ? 1 : 0; need = true; }, setHouse: v => { houseG.visible = v; shadowDirty = true; if (pt && rtOn && pt.scene) setRT(false); need = true; }, setProjector: on => { proj.want = on ? 1 : 0; if (rtOn) setRT(false); need = true; }, go, key: (k, on) => { keys[k] = on; }, setWalk, setHots: v => { showHots = v; need = true; }, setSun, solar, SITE, setRT, setFinish, setCut, get cut() { return cut; }, snapshot: () => renderer.domElement.toDataURL('image/jpeg', 0.92) };
 }
