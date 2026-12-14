@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquete área gourmet</title>
+<meta name="claude:search" content="Plataforma de uma maquete 3D navegável de reforma residencial: área gourmet com churrasqueira, bancada de granito e mesa de jantar, com render realista do quadro escolhido, simulação do sol por data e hora e troca de acabamentos. Também compara o modelo 3D original com renders realistas por um controle deslizante, lista os acabamentos com status de definição e reúne as pranchas do projeto executivo e o histórico de versões. Parece um portfólio de arquitetura.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#1c1b19,#ecebe7);--mut:light-dark(#5d5b56,#a9a7a1);
+--con:light-dark(#d8d8d4,#262624);--line:light-dark(#c9c7c1,#3a3936);--acc:light-dark(#9a5a28,#d08b52);
+--ok:light-dark(#2f6b3a,#7cc28a);--wip:light-dark(#9a5a28,#d08b52);--tbd:light-dark(#6b6964,#9c9a94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,4vw,44px)}
+h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:8px}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.con{background:var(--con)}
+.lead{color:var(--mut);max-width:62ch;margin-bottom:24px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+header .in{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between}
+header b{font-weight:600}
+header span{color:var(--mut)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px}
+nav a:hover,nav a:focus-visible{background:var(--con)}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.top p{color:var(--mut)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.seg button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);border-radius:999px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cmp{position:relative;aspect-ratio:2.357;overflow:hidden;border-radius:4px;background:var(--con);user-select:none}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .sk{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #0004;pointer-events:none}
+.cmp .bar::after{content:"";position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0005}
+.cmp .tag{position:absolute;bottom:10px;padding:4px 10px;background:#000a;color:#fff;font-size:13px;border-radius:4px;pointer-events:none}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.under{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;margin-top:12px;color:var(--mut);font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:28px}
+.facts div{background:var(--bg);padding:16px}
+.facts b{display:block;font-size:clamp(24px,3vw,32px);font-weight:500;line-height:1.1}
+.facts span{color:var(--mut);font-size:14px}
+.prog{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:8px 0 6px}
+.prog i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-top:20px}
+.card{background:var(--bg);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.sw{height:96px}
+.card .b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .w{font-size:13px;color:var(--mut)}
+.card .s{font-size:15px;color:var(--mut)}
+.st{align-self:flex-start;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid currentColor}
+.st.ok{color:var(--ok)}.st.wip{color:var(--wip)}.st.tbd{color:var(--tbd)}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.opts span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.opts i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line)}
+.filters{margin-top:8px}
+.todo{display:grid;gap:10px;margin-top:20px;padding:0;list-style:none;counter-reset:t}
+.todo li{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.todo li::before{counter-increment:t;content:counter(t);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:600}
+.todo span{color:var(--mut)}
+.sheets{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;margin-top:20px}
+.sheets button{flex:0 0 min(420px,82%);scroll-snap-align:start;border:0;padding:0;background:none;text-align:left}
+.sheets img{aspect-ratio:1.414;object-fit:cover;width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}
+.sheets span{display:block;padding-top:8px}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg)}
+.log{list-style:none;padding:0;margin:20px 0 0}
+.log li{display:grid;grid-template-columns:110px 1fr;gap:4px 20px;padding:14px 0;border-top:1px solid var(--line)}
+.log b{font-weight:600}
+.log span{color:var(--mut)}
+@media(max-width:560px){.log li{grid-template-columns:1fr}}
+footer{color:var(--mut);font-size:14px}
+dialog{border:0;padding:0;max-width:96vw;max-height:94vh;background:#111;border-radius:6px}
+dialog::backdrop{background:#000c}
+dialog img{max-height:86vh;width:auto;margin:auto}
+dialog form{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;color:#fff}
+dialog button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #fff6;background:none;color:#fff}
+.m3d{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media(max-width:900px){.m3d{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:min(68vh,620px);min-height:340px;border-radius:6px;overflow:hidden;background:#cfd6de;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:10px;bottom:10px;padding:6px 10px;background:#000a;color:#fff;font-size:13px;border-radius:4px;pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#334;font-size:15px}
+.panel{display:grid;gap:18px}
+.panel h3{font-size:15px;margin-bottom:8px}
+.panel .seg button{min-height:40px;padding:0 12px;font-size:15px}
+.rt{width:100%;min-height:48px;border-radius:6px;border:0;background:var(--acc);color:#fff;font-weight:600}
+.rt[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{font-size:14px;color:var(--mut)}
+.hots{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hot{position:absolute;left:0;top:0;pointer-events:auto;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #fff8;background:#141414cc;color:#fff;font-size:14px;white-space:nowrap;cursor:pointer}
+.hot:hover,.hot:focus-visible{background:var(--acc);border-color:var(--acc)}
+.tools{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.tools button{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#141414cc;color:#fff;font-size:14px}
+.tools button[aria-pressed=true]{background:var(--acc)}
+.pad{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,48px);gap:4px}
+.pad button{height:48px;border:0;border-radius:8px;background:#141414cc;color:#fff;font-size:20px;touch-action:none;user-select:none}
+.pad[hidden]{display:none}
+.editbar{position:absolute;left:10px;right:10px;bottom:10px;padding:10px;border-radius:8px;background:#141414e6;color:#fff;font-size:14px}
+.editbar[hidden]{display:none}
+.eb-t{margin:0 0 6px}
+.seg-reset{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:999px;font-size:15px}
+.seg-reset[hidden]{display:none}
+.eb-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.eb-r[hidden]{display:none}
+.eb-r>button{min-height:40px;padding:0 12px;border-radius:6px;border:1px solid #fff4;background:#2a2a2a;color:#fff;font-size:14px}
+.eb-r>button[data-a=del]{background:#7a2b22;border-color:#7a2b22}
+.eb-sw{display:flex;gap:4px}
+.eb-sw button{width:32px;height:32px;border-radius:50%;border:2px solid #fff8}
+.walkhint{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:6px 12px;background:#000b;color:#fff;font-size:13px;border-radius:4px;pointer-events:none}
+input[type=range]{accent-color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div><b>Área gourmet</b> <span>· reforma residencial, Picos-PI</span></div>
+<nav aria-label="Seções"><a href="#m3d">Maquete 3D</a><a href="#maquete">Renders</a><a href="#acabamentos">Acabamentos</a><a href="#projeto">Projeto</a><a href="#historico">Histórico</a></nav>
+</div></header>
+
+<section class="band" id="m3d"><div class="in">
+<div class="top"><div><h1>Maquete 3D da área gourmet</h1>
+<p>Nas medidas do projeto. Clique nos atalhos para ir a cada parte. Um clique num ponto faz a maquete girar em volta dele; arraste para girar, role para aproximar na direção do mouse, duplo clique para chegar perto. Andar circula como se estivesse lá.</p></div></div>
+<div class="m3d">
+<div class="stage" id="stage"><div class="load" id="load">Carregando a maquete…</div><div class="hud" id="hud" hidden></div><div class="tools"><button id="edit" aria-pressed="false">Editar</button><button id="walk" aria-pressed="false">Andar</button><button id="hots" aria-pressed="true">Atalhos</button></div><div class="pad" id="pad" hidden><span></span><button data-key="w" aria-label="Andar para frente">▲</button><span></span><button data-key="a" aria-label="Andar para a esquerda">◀</button><button data-key="s" aria-label="Andar para trás">▼</button><button data-key="d" aria-label="Andar para a direita">▶</button></div><p class="walkhint" id="whint" hidden>Arraste para olhar · W A S D ou setas para andar · duplo clique para ir até o ponto</p></div>
+<div class="panel">
+<button class="rt" id="rt" aria-pressed="false">Renderizar esta vista</button>
+<p class="hint" id="rthint">Escolha o enquadramento na maquete e clique: o quadro parado é calculado com luz e reflexos reais. Mexer na câmera cancela e volta para a maquete.</p>
+<div><h3>Vista</h3><div class="seg" id="v3"></div></div>
+<div><h3>Sol</h3>
+<div class="seg" id="dt"></div>
+<label class="hint" for="hr" style="display:block;margin-top:10px">Hora: <b id="hrv"></b></label>
+<input type="range" id="hr" min="5" max="19" step="0.25" value="9" style="width:100%;min-height:44px">
+<p class="hint" id="sunr"></p>
+</div>
+<div><h3>Portão</h3><div class="seg" id="gt"></div></div>
+<div><h3>Edições feitas na maquete</h3><p class="hint" id="edn">Nenhuma. Use o botão Editar na maquete para remover, mover, girar ou mudar a cor de um item.</p><button class="seg-reset" id="edclr" hidden>Desfazer todas as edições</button></div>
+<div><h3>Casa principal</h3><div class="seg" id="hs"></div></div>
+<div><h3>Luzes</h3><div class="seg" id="lz"></div></div>
+<div><h3>Projetor e tela retrátil</h3><div class="seg" id="pj"></div><p class="hint">A tela desce na parede do lavabo e o projetor do teto liga. Fica melhor à noite: escolha 19h no Sol.</p></div>
+<div><h3>Parede da pia (10 × 30)</h3><div class="seg" data-f="parede"></div></div>
+<div><h3>Armário inferior</h3><div class="seg" data-f="armario"></div></div>
+<div><h3>Churrasqueira</h3><div class="seg" data-f="churrasqueira"></div></div>
+<div><h3>Porcelanato</h3><div class="seg" data-f="piso"></div></div>
+<div><h3>Teto</h3><div class="seg" id="cut"></div></div>
+</div></div>
+</div></section>
+
+<section class="band con" id="maquete"><div class="in">
+<div class="top">
+<div><h2>Renders fotográficos</h2>
+<p>Imagens geradas por IA a partir do 3D da arquiteta. Arraste a linha para comparar.</p></div>
+<div class="seg" id="views" role="group" aria-label="Vista"></div>
+</div>
+<div class="cmp" id="cmp" style="--x:50%">
+<img id="real" alt="">
+<img id="sk" class="sk" alt="">
+<span class="tag" style="left:10px">Projeto 3D</span><span class="tag" style="right:10px">Realista</span>
+<div class="bar"></div>
+<input type="range" id="x" min="0" max="100" value="50" aria-label="Comparar projeto 3D e versão realista">
+</div>
+<div class="under"><div class="seg" id="vars" role="group" aria-label="Variação do render"></div><p id="vnote"></p></div>
+<div class="facts">
+<div><b>24,56 m²</b><span>área gourmet</span></div>
+<div><b>34,66 m²</b><span>área construída total</span></div>
+<div><b>2,70 m</b><span>forro de gesso geral (2,40 m rebaixado)</span></div>
+<div><b>3000 K</b><span>temperatura de cor de toda a iluminação</span></div>
+</div>
+</div></section>
+
+<section class="band con" id="acabamentos"><div class="in">
+<h2>Acabamentos</h2>
+<p class="lead">Cada item traz o material do projeto executivo e o status da escolha. Os que estão em estudo ou a definir são os próximos refinamentos.</p>
+<div class="prog" id="prog"></div>
+<div class="legend" id="legend"></div>
+<div class="seg filters" id="flt" role="group" aria-label="Filtrar acabamentos"></div>
+<div class="grid" id="fin"></div>
+</div></section>
+
+<section class="band" id="proximos"><div class="in">
+<h2>Próximos refinamentos</h2>
+<p class="lead">O que falta decidir para fechar a maquete. Cada decisão gera uma nova versão das imagens.</p>
+<ol class="todo" id="todo"></ol>
+</div></section>
+
+<section class="band con" id="projeto"><div class="in">
+<div class="top"><div><h2>Pranchas do projeto</h2><p>Toque numa prancha para ver em tela cheia.</p></div>
+<div class="arrows"><button id="prev" aria-label="Anterior">‹</button><button id="next" aria-label="Próxima">›</button></div></div>
+<div class="sheets" id="sheets" tabindex="0" aria-label="Pranchas"></div>
+</div></section>
+
+<section class="band" id="historico"><div class="in">
+<h2>Histórico de versões</h2>
+<ul class="log" id="log"></ul>
+</div></section>
+
+<footer class="band con"><div class="in">Projeto de interiores: Arq. Ionara Rocha (CAU/PI A192396-0). Renders realistas gerados por IA a partir do modelo 3D do projeto: servem para visualizar acabamentos, não substituem as medidas das pranchas.</div></footer>
+
+<dialog id="dlg"><form method="dialog"><span id="dcap"></span><button>Fechar</button></form><img id="dimg" alt=""></dialog>
+
+<script>
+{
+const views=[
+ {id:'ia',name:'Maquete → foto (IA)',ar:'1.49',sk:'img/maq-mesa.jpg',lab:'Maquete 3D',vars:[{n:'Manhã',img:'img/ia-mesa.jpg',note:'Gerado no Magnific (Nano Banana 2.1, sem créditos) a partir do quadro da maquete'}]},
+ {id:'interna',name:'Área gourmet',sk:'img/sk-int.jpg',vars:[{n:'Variação A',img:'img/int-a.jpg',note:'Churrasqueira em pedra cinza lisa'},{n:'Variação B',img:'img/int-b.jpg',note:'Churrasqueira em pedra cinza com relevo'}]},
+ {id:'fachada',name:'Fachada e acesso',sk:'img/sk-ext.jpg',vars:[{n:'Variação A',img:'img/ext-a.jpg',note:'Fim de tarde, porta de entrada fechada'},{n:'Variação B',img:'img/ext-b.jpg',note:'Fim de tarde, porta de vidro'}]}
+];
+const ST={ok:'Definido',wip:'Em estudo',tbd:'A definir'};
+const SC={ok:'var(--ok)',wip:'var(--wip)',tbd:'var(--tbd)'};
+const fin=[
+ {g:'Bancada',n:'Granito preto São Gabriel',w:'Bancada da pia 2,67 × 0,60 m, com cuba de embutir',s:'Acabamento escovado; área seca, área molhada, área seca',st:'ok',c:'radial-gradient(circle at 30% 40%,#3a3a3a 0 1px,transparent 2px) 0 0/9px 9px,radial-gradient(circle at 70% 70%,#555 0 1px,transparent 2px) 0 0/13px 13px,#141414'},
+ {g:'Marcenaria',n:'MDF freijó, Arauco',w:'Prateleira flutuante 2,67 × 0,35 m sobre a bancada',s:'Com fita LED fraca 12 V 3000 K embutida',st:'ok',c:'repeating-linear-gradient(92deg,#a0662f 0 3px,#b5773d 3px 9px,#9a5f2b 9px 11px,#bd8247 11px 18px)'},
+ {g:'Marcenaria',n:'MDF beige matt, Arauco',w:'Armário inferior 2,01 m com portas de giro e prateleira interna',s:'Portas lisas, sem puxador aparente',st:'wip',c:'#d9d2c5',o:[['Beige matt','#d9d2c5'],['Branco tx','#f1f0ec'],['Cinza sagrado','#b9b6ae']]},
+ {g:'Paredes',n:'Pratic Stone ref. 3037',w:'Coluna da churrasqueira e parede principal, 11,24 m²',s:'Revestimento de pedra cinza; na maquete há duas leituras de textura (variações A e B)',st:'wip',c:'linear-gradient(135deg,#6f6c68,#55524e 40%,#7a7772 70%,#4d4a46)'},
+ {g:'Paredes',n:'Revestimento 10 × 30 cm',w:'Parede molhada da pia, 10,20 m²',s:'Modelo e cor ainda em aberto',st:'tbd',c:'repeating-linear-gradient(0deg,var(--line) 0 2px,transparent 2px 30px),repeating-linear-gradient(90deg,var(--line) 0 2px,#e9e6df 2px 60px)',o:[['Off-white brilho','#efece4'],['Verde sálvia','#9aa58f'],['Terracota','#b9694a']]},
+ {g:'Paredes',n:'Tinta acrílica branco gelo, Suvinil',w:'Paredes gerais, 53,18 m²',s:'Acabamento fosco',st:'ok',c:'#eef0ee'},
+ {g:'Paredes',n:'Tinta acrílica bala de coco, Coral',w:'Fachada interna, 10,04 m²',s:'Tom bege quente',st:'ok',c:'#e7dccb'},
+ {g:'Piso',n:'Porcelanato cinza 80 × 80 cm',w:'Piso da área gourmet, 32,35 m² (sem acréscimo)',s:'Na maquete aparece claro e polido; confirmar acetinado ou polido',st:'wip',c:'linear-gradient(90deg,transparent 49%,#bdbab4 49% 51%,transparent 51%) 0 0/96px 96px,linear-gradient(0deg,transparent 49%,#bdbab4 49% 51%,transparent 51%) 0 0/96px 96px,#d9d8d4'},
+ {g:'Teto',n:'Forro de gesso branco neve fosco',w:'Geral a 2,70 m, rebaixo a 2,40 m',s:'Junta de dilatação nas bordas e reforço para os perfis de LED',st:'ok',c:'#f6f6f4'},
+ {g:'Iluminação',n:'Perfil LED slim de embutir',w:'7,00 m no forro, fita média 12 V 3000 K',s:'Mais 3 plafons 20 × 20 cm de embutir',st:'ok',c:'linear-gradient(180deg,#f6f6f4 44%,#ffd9a0 46% 54%,#f6f6f4 56%)'},
+ {g:'Iluminação',n:'Pendente decorativo',w:'Sobre a mesa de jantar',s:'Na maquete: esfera de fibra trançada preta',st:'wip',c:'radial-gradient(circle at 50% 55%,#2a2a2a 0 30px,transparent 31px),#f3efe8'},
+ {g:'Esquadrias',n:'Portas e janela',w:'P01 alumínio branco 1,00 × 2,10 m · P02 madeira branca 0,70 × 2,10 m · J01 correr 1,20 × 1,10 m',s:'Janela a 1,00 m do piso',st:'ok',c:'linear-gradient(90deg,#fff 0 46%,#ccc 46% 48%,#fff 48%)'},
+ {g:'Mobiliário',n:'Mesa, cadeiras e poltronas',w:'Mesa de madeira maciça, cadeiras com palhinha, poltronas com almofada bege',s:'Itens de ambientação; confirmar modelos de compra',st:'tbd',c:'repeating-linear-gradient(45deg,#c9a77c 0 4px,#e8dcc6 4px 8px)'}
+];
+const todo=[
+ ['Revestimento da parede da pia (10 × 30 cm)','Escolher entre off-white, verde sálvia ou terracota e gerar a maquete com cada um.'],
+ ['Textura da coluna da churrasqueira','Pratic Stone 3037 mais lisa (variação A) ou com relevo (variação B).'],
+ ['Cor do armário inferior','Manter beige matt ou testar branco e cinza.'],
+ ['Pendente sobre a mesa','Confirmar a esfera de fibra preta ou outro modelo.'],
+ ['Acabamento do porcelanato','Polido ou acetinado; o acetinado escorrega menos na área externa.'],
+ ['Ambientação','Mesa, cadeiras, poltronas, plantas e quadros finais.']
+];
+const sheets=[
+ ['img/ex-4.jpg','Planta baixa'],['img/ex-7.jpg','Planta de layout'],['img/ex-19.jpg','Revestimento e pintura'],['img/ex-16.jpg','Iluminação'],
+ ['img/marm-2.jpg','Marmoraria · bancada gourmet'],['img/marc-3.jpg','Marcenaria · prateleiras e armário'],['img/marc-4.jpg','Marcenaria · armário 2,01 m']
+];
+const log=[
+ ['13/12/2026','Versão 9','Botão Editar: clique num item para remover, mover, girar ou mudar a cor (fica salvo no navegador, com opção de desfazer). Portão P01 refeito como porta de giro lateral, com opção de abrir. Plantas e vasos onde ficava a casa retirados.'],
+ ['13/12/2026','Versão 8','Retiradas as portas no muro da divisa: lavanderia agora abre para o quintal ao lado da janela e o depósito abre pela lavanderia. Casa principal escondida (botão para mostrar). Giro mais suave: um clique escolhe o ponto em volta do qual a maquete gira, e o zoom vai na direção do mouse.'],
+ ['13/12/2026','Versão 7','Lavabo, depósito e lavanderia refeitos pela planta baixa e pelas imagens da folha 03: portas no lugar certo (lavabo pela gourmet, depósito e lavanderia pela lateral), janela J01, bancada de freijó com cuba branca e espelho redondo, lavanderia com armário, máquina e varal. Plantas da parede do lavabo retiradas; no lugar, tela retrátil e projetor no teto, com botão para ligar.'],
+ ['13/12/2026','Versão 6','Corredores laterais de 1,00 m dos dois lados da casa; portão P01 de alumínio com venezianas no muro da churrasqueira; setas na tela para andar pelo celular; modo leve automático em celulares.'],
+ ['13/12/2026','Versão 5','Lavabo, lavanderia e depósito modelados por dentro; atalhos clicáveis na cena; modo Andar em primeira pessoa; duplo clique para ir até um ponto.'],
+ ['13/12/2026','Versão 4','Navegação leve na maquete e render só do quadro escolhido; sol calculado por data, hora e localização; telhado cerâmico 30% como na planta de cobertura; rodapé, tomadas e cuba externa.'],
+ ['13/12/2026','Versão 3','Refino da maquete 3D: sombras de contato, reboco nas paredes, folhas reais nas plantas, cadeiras e poltronas redesenhadas, objetos na mesa, bancada e prateleira, render realista mais claro.'],
+ ['13/12/2026','Versão 2','Maquete 3D navegável nas medidas da planta, com render realista por path tracing, três horários e troca de acabamentos (parede da pia, armário, churrasqueira, porcelanato).'],
+ ['13/12/2026','Versão 1','Primeira maquete realista a partir do 3D do projeto: duas variações da área gourmet e duas da fachada, acabamentos levantados das pranchas.']
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let v=0,k=0,f='Todos';
+function show(){
+ const V=views[v];
+ $('sk').src=V.sk;$('cmp').style.aspectRatio=V.ar||'';document.querySelector('#cmp .tag').textContent=V.lab||'Projeto 3D';$('real').src=V.vars[k].img;
+ $('sk').alt=V.name+', modelo 3D do projeto';$('real').alt=V.name+', '+V.vars[k].note;
+ $('views').innerHTML=views.map((x,i)=>`<button data-v="${i}" aria-pressed="${i==v}">${esc(x.name)}</button>`).join('');
+ $('vars').innerHTML=V.vars.map((x,i)=>`<button data-k="${i}" aria-pressed="${i==k}">${esc(x.n)}</button>`).join('');
+ $('vnote').textContent=V.vars[k].note;
+}
+function list(){
+ const gs=['Todos',...new Set(fin.map(x=>x.g))];
+ $('flt').innerHTML=gs.map(g=>`<button data-f="${esc(g)}" aria-pressed="${g==f}">${esc(g)}</button>`).join('');
+ $('fin').innerHTML=fin.filter(x=>f=='Todos'||x.g==f).map(x=>`<article class="card"><div class="sw" style="background:${x.c}"></div><div class="b"><span class="w">${esc(x.g)}</span><h3>${esc(x.n)}</h3><p>${esc(x.w)}</p><p class="s">${esc(x.s)}</p>${x.o?`<div class="opts">${x.o.map(o=>`<span><i style="background:${o[1]}"></i>${esc(o[0])}</span>`).join('')}</div>`:''}<span class="st ${x.st}">${ST[x.st]}</span></div></article>`).join('');
+}
+const cnt={ok:0,wip:0,tbd:0};fin.forEach(x=>cnt[x.st]++);
+$('prog').innerHTML=Object.keys(cnt).map(s=>`<i style="width:${cnt[s]/fin.length*100}%;background:${SC[s]}"></i>`).join('');
+$('legend').innerHTML=Object.keys(cnt).map(s=>`<span><i style="background:${SC[s]}"></i>${cnt[s]} ${ST[s].toLowerCase()}</span>`).join('');
+$('todo').innerHTML=todo.map(t=>`<li><b>${esc(t[0])}</b><span>${esc(t[1])}</span></li>`).join('');
+$('sheets').innerHTML=sheets.map((s,i)=>`<button data-s="${i}"><img src="${s[0]}" alt="${esc(s[1])}" loading="lazy"><span>${esc(s[1])}</span></button>`).join('');
+$('log').innerHTML=log.map(l=>`<li><b>${esc(l[0])}</b><div><b>${esc(l[1])}</b><br><span>${esc(l[2])}</span></div></li>`).join('');
+$('x').addEventListener('input',e=>$('cmp').style.setProperty('--x',e.target.value+'%'));
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b){v=+b.dataset.v;k=0;show()}});
+$('vars').addEventListener('click',e=>{const b=e.target.closest('button');if(b){k=+b.dataset.k;show()}});
+$('flt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){f=b.dataset.f;list()}});
+$('sheets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=sheets[+b.dataset.s];$('dimg').src=s[0];$('dimg').alt=s[1];$('dcap').textContent=s[1];$('dlg').showModal()});
+const step=d=>{const el=$('sheets');el.scrollBy({left:d*el.firstElementChild.offsetWidth,behavior:'smooth'})};
+$('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
+$('sheets').addEventListener('keydown',e=>{if(e.key=='ArrowLeft')step(-1);if(e.key=='ArrowRight')step(1)});
+$('dlg').addEventListener('click',e=>{if(e.target.id=='dlg')$('dlg').close()});
+show();list();
+}
+</script>
+<script type="module">
+import {start} from './maquete.js';
+const $=id=>document.getElementById(id);
+const y=new Date().getFullYear();
+const opts={v3:[['mesa','Mesa'],['bancada','Bancada'],['churrasqueira','Churrasqueira'],['lavabo','Lavabo'],['lavanderia','Lavanderia'],['deposito','Depósito'],['tela','Tela'],['portao','Portão'],['corredor','Corredores'],['quintal','Do quintal'],['maquete','Maquete'],['planta','Planta']],
+dt:[['hoje','Hoje'],['0321','21 mar'],['0621','21 jun'],['0923','23 set'],['1221','21 dez']],
+lz:[['auto','Automático'],['on','Acesas'],['off','Apagadas']],
+parede:[['off','Off-white'],['salvia','Verde sálvia'],['terra','Terracota']],
+armario:[['beige','Beige matt'],['branco','Branco'],['cinza','Cinza']],
+churrasqueira:[['pedra','Pedra (projeto)'],['granito','Granito preto']],
+piso:[['acetinado','Acetinado'],['polido','Polido']],
+cut:[['0','Com teto'],['1','Sem teto']]};
+const seg=(el,list,cur,fn)=>{const draw=c=>{el.innerHTML=list.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k==c}">${n}</button>`).join('')};draw(cur);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;draw(b.dataset.k);fn(b.dataset.k)})};
+const fmtH=h=>String(Math.floor(h)).padStart(2,'0')+':'+String(Math.round(h%1*60)).padStart(2,'0');
+const rtBtn=$('rt');
+let m;
+try{
+ m=start($('stage'),{
+  onSamples:(n,max)=>{$('hud').hidden=false;$('hud').textContent=n>=max?'Render pronto · '+n+' amostras':'Renderizando · '+Math.round(n/max*100)+'%'},
+  onRT:on=>{rtBtn.setAttribute('aria-pressed',on);rtBtn.textContent=on?'Voltar à maquete':'Renderizar esta vista';if(!on)$('hud').hidden=true},
+  onSun:s=>{$('sunr').textContent=s.up?`Sol a ${Math.round(s.el)}° de altura, vindo do ${s.card} (azimute ${Math.round(s.az)}°).`:'Sol abaixo do horizonte.'},
+  onHouse:on=>{$('hs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==(on?'1':'0')))},
+  onEdit:on=>$('edit').setAttribute('aria-pressed',on),
+  onEdits:n=>{const e=$('edn');if(!e)return;e.textContent=n?n+' item(ns) alterado(s). As edições ficam salvas neste navegador.':'Nenhuma. Use o botão Editar na maquete para remover, mover, girar ou mudar a cor de um item.';$('edclr').hidden=!n},
+  onWalk:on=>{$('walk').setAttribute('aria-pressed',on);$('whint').hidden=!on;$('pad').hidden=!on},
+  onView:k=>{$('v3').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k))},
+  onError:e=>{$('rthint').textContent='Este aparelho não suporta o render realista: '+e.message}});
+ $('load').remove();
+}catch(e){$('load').textContent='Não foi possível abrir o 3D neste navegador.';throw e}
+seg($('v3'),opts.v3,'mesa',k=>{m.go(k);$('cut').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==(k=='planta'||k=='maquete'?'1':'0')))});
+const toDate=k=>k=='hoje'?new Date():new Date(y,+k.slice(0,2)-1,+k.slice(2));
+seg($('dt'),opts.dt,'hoje',k=>m.setSun({date:toDate(k)}));
+$('hrv').textContent=fmtH(9);
+$('hr').addEventListener('input',e=>{const h=+e.target.value;$('hrv').textContent=fmtH(h);m.setSun({hour:h})});
+seg($('gt'),[['0','Fechado'],['1','Aberto']],'0',k=>{m.setGate(k=='1');m.go('portao')});
+$('edit').addEventListener('click',()=>m.setEdit($('edit').getAttribute('aria-pressed')!='true'));
+$('edclr').addEventListener('click',()=>{if(confirm('Desfazer todas as edições e voltar à maquete original?'))m.clearEdits()});
+seg($('hs'),[['0','Oculta'],['1','Mostrar']],'0',k=>m.setHouse(k=='1'));
+seg($('lz'),opts.lz,'auto',k=>m.setSun({lights:k}));
+seg($('pj'),[['off','Desligado'],['on','Ligar projetor']],'off',k=>{m.setProjector(k=='on');if(k=='on')m.go('tela')});
+for(const el of document.querySelectorAll('.panel [data-f]')){const k=el.dataset.f;seg(el,opts[k],opts[k][0][0],v=>m.setFinish(k,v))}
+m.setFinish('piso','acetinado');
+seg($('cut'),opts.cut,'0',k=>m.setCut(k=='1'));
+$('pad').querySelectorAll('button').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);m.key(k,true)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>m.key(k,false)))});
+$('walk').addEventListener('click',()=>m.setWalk($('walk').getAttribute('aria-pressed')!='true'));
+$('hots').addEventListener('click',()=>{const on=$('hots').getAttribute('aria-pressed')!='true';$('hots').setAttribute('aria-pressed',on);m.setHots(on)});
+rtBtn.addEventListener('click',()=>m.setRT(rtBtn.getAttribute('aria-pressed')!='true'));
+</script>
+</body>
+</html>
