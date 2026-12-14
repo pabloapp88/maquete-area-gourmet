@@ -237,6 +237,8 @@ const views=[
 const ST={ok:'Definido',wip:'Em estudo',tbd:'A definir'};
 const SC={ok:'var(--ok)',wip:'var(--wip)',tbd:'var(--tbd)'};
 const fin=[
+ {g:'Bancada',n:'Granito bege bahia',w:'Lavabo: bancada maciça 0,80 × 0,45 × 0,20 m com cuba de apoio. Lavanderia: tampo 1,40 × 0,60 m com cuba de embutir e frontão de 0,12 m',s:'Acabamento escovado; torneiras de parede',st:'ok',c:'url(tex/bahia.jpg) center/cover'},
+ {g:'Marcenaria',n:'Lavabo e lavanderia',w:'Lavabo: 2 prateleiras 0,66 × 0,16 m e 1 de 0,80 × 0,16 m em MDF beige matt. Lavanderia: armário 1,40 × 0,60 × 0,70 m (3 portas de 0,45) e prateleira de freijó 2,18 × 0,35 m com varal',s:'MDF Arauco: freijó e beige matt',st:'ok',c:'linear-gradient(90deg,#d9d2c5 50%,#b5773d 50%)'},
  {g:'Bancada',n:'Granito preto São Gabriel',w:'Bancada da pia 2,67 × 0,60 m, com cuba de embutir',s:'Acabamento escovado; área seca, área molhada, área seca',st:'ok',c:'radial-gradient(circle at 30% 40%,#3a3a3a 0 1px,transparent 2px) 0 0/9px 9px,radial-gradient(circle at 70% 70%,#555 0 1px,transparent 2px) 0 0/13px 13px,#141414'},
  {g:'Marcenaria',n:'MDF freijó, Arauco',w:'Prateleira flutuante 2,67 × 0,35 m sobre a bancada',s:'Com fita LED fraca 12 V 3000 K embutida',st:'ok',c:'repeating-linear-gradient(92deg,#a0662f 0 3px,#b5773d 3px 9px,#9a5f2b 9px 11px,#bd8247 11px 18px)'},
  {g:'Marcenaria',n:'MDF beige matt, Arauco',w:'Armário inferior 2,01 m com portas de giro e prateleira interna',s:'Portas lisas, sem puxador aparente',st:'wip',c:'#d9d2c5',o:[['Beige matt','#d9d2c5'],['Branco tx','#f1f0ec'],['Cinza sagrado','#b9b6ae']]},
@@ -261,9 +263,10 @@ const todo=[
 ];
 const sheets=[
  ['img/ex-4.jpg','Planta baixa'],['img/ex-7.jpg','Planta de layout'],['img/ex-19.jpg','Revestimento e pintura'],['img/ex-16.jpg','Iluminação'],
- ['img/marm-2.jpg','Marmoraria · bancada gourmet'],['img/marc-3.jpg','Marcenaria · prateleiras e armário'],['img/marc-4.jpg','Marcenaria · armário 2,01 m']
+ ['img/marm-2.jpg','Marmoraria · bancada gourmet'],['img/marc-3.jpg','Marcenaria · prateleiras e armário'],['img/marc-4.jpg','Marcenaria · armário 2,01 m'],['img/marm-3.jpg','Marmoraria · lavabo e lavanderia (bege bahia)']
 ];
 const log=[
+ ['13/12/2026','Versão 11','Marcenaria e marmoraria aplicadas na maquete: cuba da gourmet na área molhada (1,00 a 2,00 m), armários com 0,70 m de altura; lavabo com bancada maciça bege bahia 0,80 × 0,45 × 0,20 e prateleiras de MDF beige; lavanderia com tampo bege bahia, frontão de 0,12 m, armário de 3 portas e prateleira de freijó 2,18 m. Prancha de marmoraria do lavabo e lavanderia incluída no Projeto.'],
  ['13/12/2026','Versão 10','Barra rápida sobre a maquete (Vistas, Hora com atalhos de manhã a noite, Luzes, Projetor, Portão, Render), pensada para o celular; maquete ocupa a tela no celular e abre o ângulo em pé; atalhos começam escondidos no celular. Mais leve: sombras só são recalculadas quando algo muda.'],
  ['13/12/2026','Versão 9','Botão Editar: clique num item para remover, mover, girar ou mudar a cor (fica salvo no navegador, com opção de desfazer). Portão P01 refeito como porta de giro lateral, com opção de abrir. Plantas e vasos onde ficava a casa retirados.'],
  ['13/12/2026','Versão 8','Retiradas as portas no muro da divisa: lavanderia agora abre para o quintal ao lado da janela e o depósito abre pela lavanderia. Casa principal escondida (botão para mostrar). Giro mais suave: um clique escolhe o ponto em volta do qual a maquete gira, e o zoom vai na direção do mouse.'],

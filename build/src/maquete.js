@@ -44,7 +44,7 @@ export function start(el, ui) {
 	};
 	const T_ = {
 		wood: tex('wood.jpg'), stone: tex('stone.jpg'), stoneN: tex('stone_n.jpg', 1, false),
-		porc: tex('porc.jpg'), granite: tex('granite.jpg'), conc: tex('concrete.jpg'),
+		porc: tex('porc.jpg'), granite: tex('granite.jpg'), bahia: tex('bahia.jpg'), conc: tex('concrete.jpg'),
 		rattan: tex('rattan.png'),
 		tile_off: tex('tile_off.jpg'), tile_salvia: tex('tile_salvia.jpg'), tile_terra: tex('tile_terra.jpg'),
 		leafB: tex('leaf_bop.png'), leafF: tex('leaf_fig.png'), plaster: tex('plaster_n.jpg', 1, false)
@@ -68,6 +68,7 @@ export function start(el, ui) {
 		book1: std({ color: 0x2f4a5a, roughness: 0.8 }), book2: std({ color: 0xc9b79a, roughness: 0.8 }),
 		linen: std({ color: 0xbfae94, roughness: 1 }),
 		stone: std({ map: T_.stone, normalMap: T_.stoneN, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.85 }),
+		bahia: phys({ map: T_.bahia, roughness: 0.4, clearcoat: 0.2, clearcoatRoughness: 0.4 }),   // granito bege bahia escovado
 		granite: phys({ map: T_.granite, roughness: 0.35, clearcoat: 0.3, clearcoatRoughness: 0.35 }),
 		freijo: std({ map: T_.wood, roughness: 0.55 }),
 		cab: std({ color: 0xd9d2c5, roughness: 0.75 }),
@@ -200,22 +201,24 @@ export function start(el, ui) {
 	// ---- LAVABO (folha 03/19): parede de fundo em revestimento bege 10×30 vertical, bancada de freijó, cuba branca de apoio, espelho redondo
 	const lavTile = phys({ map: tex('tile_bege.jpg'), roughness: 0.25, clearcoat: 0.5, clearcoatRoughness: 0.15 });
 	box(XD - 0.007, XD, 0, H - 0.01, 0, ZL, lavTile, 0.6);
-	box(XD - 0.52, XD, 0.7, 0.86, 0.03, 0.9, M.freijo, 0.8);                                   // bancada maciça
-	rbox(0.34, 0.13, 0.46, 0.03, M.ceramic, XD - 0.27, 0.925, 0.45);                           // cuba retangular
-	box(XD - 0.4, XD - 0.14, 0.97, 0.99, 0.3, 0.6, M.soot);
+	box(XD - 0.45, XD, 0.66, 0.86, 0.05, 0.85, M.bahia, 0.5);                                   // bancada maciça bege bahia 0,80 × 0,45 × 0,20
+	rbox(0.36, 0.13, 0.36, 0.03, M.ceramic, XD - 0.24, 0.925, 0.45);                           // cuba retangular
+	box(XD - 0.38, XD - 0.1, 0.97, 0.99, 0.31, 0.59, M.soot);
 	box(XD - 0.2, XD - 0.007, 1.1, 1.125, 0.44, 0.46, M.black);                                // torneira de parede
 	box(XD - 0.025, XD - 0.007, 1.07, 1.16, 0.425, 0.475, M.black);
 	const mirror = new THREE.Mesh(new THREE.CircleGeometry(0.3, 48), phys({ color: 0xdfe3e6, metalness: 1, roughness: 0.03 }));
 	mirror.rotation.y = -Math.PI / 2; mirror.position.set(XD - 0.012, 1.55, 0.45); root.add(mirror);
-	cyl(0.035, 0.035, 0.14, M.ceramic, XD - 0.45, 0.93, 0.2, 16); cyl(0.07, 0.07, 0.015, M.ceramic, XD - 0.45, 0.865, 0.2, 20);
+	cyl(0.035, 0.035, 0.14, M.ceramic, XD - 0.38, 0.93, 0.17, 16); cyl(0.06, 0.06, 0.015, M.ceramic, XD - 0.38, 0.865, 0.17, 20);
 	const toilet = new THREE.Group(); toilet.position.set(XD - 0.007, 0, 1.25); toilet.rotation.y = Math.PI / 2; root.add(toilet);
 	rbox(0.36, 0.38, 0.17, 0.04, M.ceramic, 0, 0.6, -0.1, toilet);
 	const tBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.14, 0.4, 32), M.ceramic); tBowl.scale.z = 1.35; tBowl.position.set(0, 0.2, -0.38); tBowl.castShadow = true; toilet.add(tBowl);
 	const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 32), M.ceramic); seat.scale.z = 1.35; seat.position.set(0, 0.415, -0.38); toilet.add(seat);
 	const glassSh = phys({ color: 0xe3f0ec, roughness: 0.05, transparent: true, opacity: 0.55 });
-	for (const y of [1.45, 1.72]) box(XD - 0.2, XD - 0.007, y, y + 0.012, 1.05, 1.5, glassSh);
-	cyl(0.03, 0.03, 0.1, M.soot, XD - 0.1, 1.51, 1.2, 12); cyl(0.03, 0.03, 0.08, std({ color: 0x9a6a45, roughness: 0.4 }), XD - 0.1, 1.5, 1.32, 12);
-	cyl(0.04, 0.035, 0.14, M.ceramic, XD - 0.1, 1.8, 1.35, 16);
+	for (const y of [1.45, 1.75]) box(XD - 0.167, XD - 0.007, y, y + 0.02, 0.95, 1.61, M.cab);
+	box(AI + 0.3, AI + 1.1, 1.6, 1.62, 0.003, 0.163, M.cab);
+	cyl(0.05, 0.045, 0.14, M.ceramic, AI + 0.5, 1.69, 0.08, 16); cyl(0.035, 0.035, 0.18, std({ color: 0x8a6a4a, roughness: 0.6 }), AI + 0.8, 1.71, 0.08, 12);
+	cyl(0.03, 0.03, 0.1, M.soot, XD - 0.08, 1.52, 1.2, 12); cyl(0.03, 0.03, 0.08, std({ color: 0x9a6a45, roughness: 0.4 }), XD - 0.08, 1.51, 1.32, 12);
+	cyl(0.04, 0.035, 0.14, M.ceramic, XD - 0.08, 1.84, 1.35, 16);
 	cyl(0.055, 0.055, 0.1, M.ceramic, XD - 0.55, 0.7, ZL - 0.06, 16).rotation.x = Math.PI / 2;     // papeleira
 
 	// ---- DEPÓSITO: estante metálica com caixas no fundo
@@ -226,10 +229,11 @@ export function start(el, ui) {
 	// ---- LAVANDERIA (folha 03/19): revestimento bege no fundo, armário com tampo de madeira e cuba, máquina, prateleira com varal
 	box(AI, DP0 - 0.07, 0, H - 0.01, ZL1, ZL1 + 0.007, lavTile, 0.6);
 	const C0 = AI + 0.05, C1 = AI + 1.45;
-	box(C0, C1, 0.1, 0.86, ZL1, ZL1 + 0.56, M.cab);
-	for (let i = 0; i < 3; i++) box(C0 + 0.005 + i * 0.4667, C0 + (i + 1) * 0.4667 - 0.005, 0.12, 0.84, ZL1 + 0.56, ZL1 + 0.578, M.cab);
-	box(C0, C1, 0, 0.1, ZL1, ZL1 + 0.52, M.soot);
-	box(C0, C1, 0.86, 0.9, ZL1, ZL1 + 0.6, M.freijo, 0.8);
+	box(C0, C1, 0.16, 0.86, ZL1, ZL1 + 0.56, M.cab);
+	for (let i = 0; i < 3; i++) box(C0 + 0.025 + i * 0.45, C0 + 0.025 + (i + 1) * 0.45 - 0.005, 0.17, 0.85, ZL1 + 0.56, ZL1 + 0.578, M.cab);
+	box(C0, C1, 0, 0.16, ZL1, ZL1 + 0.5, M.soot);
+	box(C0, C1, 0.86, 0.9, ZL1, ZL1 + 0.6, M.bahia, 0.5);
+	box(C0, C1, 0.9, 1.02, ZL1 + 0.007, ZL1 + 0.027, M.bahia, 0.5);                       // frontão 0,12
 	box(C0 + 0.25, C0 + 0.7, 0.901, 0.903, ZL1 + 0.1, ZL1 + 0.48, M.steel);
 	box(C0 + 0.27, C0 + 0.68, 0.72, 0.902, ZL1 + 0.12, ZL1 + 0.46, M.soot);
 	cyl(0.012, 0.012, 0.25, M.steel, C0 + 0.47, 1.02, ZL1 + 0.04, 8);
@@ -237,7 +241,7 @@ export function start(el, ui) {
 	rbox(0.6, 0.95, 0.64, 0.04, std({ color: 0xf4f4f4, roughness: 0.35 }), 0, 0.475, 0, wm);
 	rbox(0.54, 0.02, 0.42, 0.01, phys({ color: 0x6f7780, roughness: 0.1, transparent: true, opacity: 0.8 }), 0, 0.955, 0.06, wm);
 	rbox(0.6, 0.12, 0.08, 0.02, std({ color: 0xe8e8e8, roughness: 0.4 }), 0, 1.0, -0.28, wm);
-	box(C0, C1 + 0.75, 1.75, 1.79, ZL1, ZL1 + 0.32, M.freijo, 0.8);                           // prateleira de freijó
+	box(C0, C0 + 2.18, 1.75, 1.78, ZL1, ZL1 + 0.35, M.freijo, 0.8);                          // prateleira de freijó 2,18 × 0,35
 	cyl(0.008, 0.008, 1.3, M.steel, C0 + 0.75, 1.62, ZL1 + 0.2, 8).rotation.z = Math.PI / 2;  // varal
 	for (const [i, c] of [[0, 0xffffff], [1, 0x8a6a55], [2, 0xd9d3c7]]) {
 		const x = C0 + 0.35 + i * 0.25;
@@ -343,25 +347,25 @@ export function start(el, ui) {
 	// ---------- bancada (parede esquerda): 2,67 x 0,60 granito preto São Gabriel
 	const bz0 = 0.13, bz1 = 2.80, bd = 0.61;
 	// armário inferior (MDF) com portas
-	box(0, bd - 0.04, 0.1, 0.87, bz0, 2.14, M.cab);
+	box(0, bd - 0.04, 0.16, 0.86, bz0, bz0 + 2.01, M.cab);
 	for (let i = 0; i < 4; i++) {
 		const z = bz0 + i * 0.5;
-		box(bd - 0.04, bd - 0.02, 0.12, 0.85, z + 0.004, z + 0.5 - 0.004, M.cab, 1);
+		box(bd - 0.04, bd - 0.02, 0.17, 0.855, z + 0.004, z + 0.5 - 0.004, M.cab, 1);
 	}
-	box(0, bd - 0.06, 0, 0.1, bz0, bz1, M.black);                 // rodapé recuado
+	box(0, bd - 0.08, 0, 0.16, bz0, bz1, M.black);                // rodapé recuado
 	// adega
-	box(0, bd - 0.04, 0.1, 0.86, 2.15, bz1, M.black);
-	box(bd - 0.04, bd - 0.02, 0.14, 0.82, 2.18, bz1 - 0.03, M.glass);
+	box(0, bd - 0.04, 0.16, 0.86, bz0 + 2.02, bz1, M.black);
+	box(bd - 0.04, bd - 0.02, 0.2, 0.82, bz0 + 2.05, bz1 - 0.03, M.glass);
 	// tampo
-	box(0, bd, 0.87, 0.90, bz0, bz1, M.granite, 0.6);
+	box(0, bd, 0.86, 0.90, bz0, bz1, M.granite, 0.6);
 	box(0, 0.02, 0.90, 1.00, bz0, bz1, M.granite, 0.6);            // frontão
 	// cuba de embutir
-	box(0.12, 0.50, 0.901, 0.903, 0.98, 1.48, M.steel);
-	box(0.14, 0.48, 0.70, 0.902, 1.0, 1.46, M.soot);
+	box(0.12, 0.50, 0.901, 0.903, bz0 + 1.25, bz0 + 1.75, M.steel);   // área molhada: 1,00 a 2,00 m
+	box(0.14, 0.48, 0.70, 0.902, bz0 + 1.27, bz0 + 1.73, M.soot);
 	// torneira gourmet preta
-	cyl(0.018, 0.022, 0.35, M.black, 0.07, 1.07, 1.23);
+	cyl(0.018, 0.022, 0.35, M.black, 0.07, 1.07, bz0 + 1.5);
 	const spout = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.013, 12, 24, Math.PI), M.black);
-	spout.position.set(0.18, 1.24, 1.23); spout.castShadow = true; root.add(spout);
+	spout.position.set(0.18, 1.24, bz0 + 1.5); spout.castShadow = true; root.add(spout);
 	// revestimento 10x30 (a definir) da parede molhada
 	const tile = box(0, 0.006, 0.90, 1.58, bz0, bz1, M.tile, 0.6);
 	// prateleira freijó 2,67 x 0,35 com LED
@@ -455,7 +459,7 @@ export function start(el, ui) {
 	const mug = cyl(0.035, 0.03, 0.08, M.ceramic, 4.45, 0.5, 0.33);
 
 	// ---------- objetos na bancada e na prateleira
-	rbox(0.3, 0.02, 0.4, 0.008, M.chairWood, 0.32, 0.912, 1.78);
+	rbox(0.3, 0.02, 0.4, 0.008, M.chairWood, 0.32, 0.912, 2.45);
 	cyl(0.035, 0.035, 0.25, M.bottle, 0.15, 1.025, 1.92, 16);
 	cyl(0.012, 0.012, 0.05, M.black, 0.15, 1.17, 1.92, 8);
 	cyl(0.06, 0.05, 0.15, M.ceramic, 0.18, 0.975, 0.45, 20);
