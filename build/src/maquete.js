@@ -134,8 +134,8 @@ export function start(el, ui) {
 	// porcelanato 80x80: uma textura = uma placa
 	const fl = box(0, W, -0.02, 0, 0, D, M.porc, 0.8);
 	box(0, LOTW, -0.03, -0.01, D, PATIO, M.conc, 2);
-	box(0, COR, -0.03, -0.01, PATIO, PATIO + HD, M.conc, 2, houseG);                 // corredor esquerdo 1,00 m
-	box(LOTW - COR, LOTW, -0.03, -0.01, PATIO, PATIO + HD, M.conc, 2, houseG);       // corredor direito 1,00 m
+	box(0, COR, -0.03, -0.01, PATIO, PATIO + HD - 5.2, M.conc, 2, houseG);                 // corredor esquerdo 1,00 m
+	box(LOTW - COR, LOTW, -0.03, -0.01, PATIO, PATIO + HD - 5.2, M.conc, 2, houseG);       // corredor direito 1,00 m
 	const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), M.grass);
 	ground.rotation.x = -Math.PI / 2; ground.position.y = -0.04; ground.receiveShadow = true; root.add(ground);
 	// faixas de grama no quintal
@@ -387,13 +387,13 @@ export function start(el, ui) {
 	const QH = PATIO + HD, X0 = COR, X1 = LOTW - COR, XC = (X0 + X1) / 2, HE = 3.3;   // QH = frente da casa
 	const GZ = QH - 5.2, GX0 = 4.56;                                                     // garagem coberta: 5,20 m de fundo
 	box(X0, X1, 0, HE, PATIO, GZ, M.white, 1, houseG);
-	box(X0, GX0, 0, HE, GZ, QH, M.white, 1, houseG);                                    // frente esquerda (varanda)
-	box(X1 - 0.15, X1, 0, HE, GZ, QH, M.bala, 1, houseG);                                // parede direita da garagem
-	box(GX0, X1, 2.94, HE, GZ, QH, M.ceil, 1, houseG);                                   // laje da garagem
+	box(0, GX0, 0, HE, GZ, QH, M.white, 1, houseG);                                     // frente esquerda (varanda), encostada no muro
+	box(GX0, LOTW, 2.94, HE, GZ, QH, M.ceil, 1, houseG);                                 // laje da garagem, até o muro direito
+	box(X1, LOTW, 0, HE, GZ - 0.15, GZ, M.bala, 1, houseG);                              // fundo da garagem sobre o corredor
 	box(4.2, 5.4, 0, 2.2, PATIO - 0.02, PATIO, M.door, 1, houseG);                       // porta para o quintal
 	// platibanda branca da frente
-	box(X0, X1, HE, 4.54, QH - 0.15, QH, M.white, 1, houseG);
-	box(X0 - 0.05, X1 + 0.05, 4.54, 4.6, QH - 0.2, QH + 0.03, M.white, 1, houseG);
+	box(0, LOTW, HE, 4.54, QH - 0.15, QH, M.white, 1, houseG);
+	box(-0.05, LOTW + 0.05, 4.54, 4.6, QH - 0.2, QH + 0.03, M.white, 1, houseG);
 	// telhado: duas águas de 30%, cumeeira no meio, caindo para os corredores
 	{
 		const ov = 0.4, run = XC - X0 + ov, rise = run * 0.3, len = Math.hypot(run, rise), zl = QH - 0.15 - (PATIO - ov);
@@ -414,8 +414,8 @@ export function start(el, ui) {
 	box(1.39, 2.11, 1.29, 1.31, QH + 0.03, QH + 0.04, M.black, 1, houseG); box(1.74, 1.76, 0.44, 2.16, QH + 0.03, QH + 0.04, M.black, 1, houseG);
 	for (const x of [2.95, 3.65]) { box(x - 0.05, x + 0.05, 1.62, 1.8, QH, QH + 0.1, M.black, 1, houseG); const b = box(x - 0.03, x + 0.03, 1.6, 1.62, QH + 0.02, QH + 0.08, M.bulb, 1, houseG); b.castShadow = false; }
 	// garagem: piso de porcelanato, fundo em bala de coco com porta e duas janelas estreitas, viga revestida em Pratic Stone 3035 com LED
-	box(GX0, X1, 0, 0.012, GZ, QH, M.porc, 0.8, houseG);
-	box(GX0, X1 - 0.15, 0, 2.94, GZ, GZ + 0.02, M.bala, 1, houseG);
+	box(GX0, LOTW, 0, 0.012, GZ, QH, M.porc, 0.8, houseG);
+	box(GX0, LOTW, 0, 2.94, GZ, GZ + 0.02, M.bala, 1, houseG);
 	box(5.3, 6.2, 0, 2.1, GZ + 0.02, GZ + 0.06, M.door, 1, houseG);
 	box(5.4, 6.1, 0.9, 1.9, GZ + 0.06, GZ + 0.065, M.glass, 1, houseG);
 	box(6.02, 6.12, 1.0, 1.03, GZ + 0.06, GZ + 0.1, M.black, 1, houseG);
