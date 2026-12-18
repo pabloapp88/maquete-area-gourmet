@@ -121,7 +121,22 @@ dialog button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid 
 .load{position:absolute;inset:0;display:grid;place-items:center;color:#334;font-size:15px}
 .panel{display:grid;gap:18px}
 .qk{display:grid;gap:14px;padding:12px;border:1px solid var(--line);border-radius:8px}
-@media(min-width:901px){.m3d{grid-template-columns:minmax(0,1fr) 320px}.stage{position:sticky;top:64px;height:calc(100vh - 84px);max-height:900px}.panel{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow-y:auto;padding-right:6px;overscroll-behavior:contain}#m3d .top{margin-bottom:12px}}
+/* computador: maquete ocupa a tela toda à esquerda, painel de controles fixo à direita, sem margens sobrando */
+.ptitle{display:none}
+@media(min-width:901px){
+#m3d{padding:0;scroll-margin-top:var(--hh,57px)}#m3d>.in{max-width:none}#m3d .top{display:none}
+.m3d{grid-template-columns:minmax(0,1fr) clamp(330px,25vw,430px);gap:0}
+.stage{position:sticky;top:var(--hh,57px);height:calc(100vh - var(--hh,57px));max-height:none;min-height:480px;border-radius:0}
+.panel{position:sticky;top:var(--hh,57px);height:calc(100vh - var(--hh,57px));max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 28px;border-left:1px solid var(--line);gap:14px;align-content:start}
+.ptitle{display:block}.ptitle h2{font-size:18px;margin:0 0 4px}.ptitle .hint{font-size:13px;margin:0}
+.panel>div>h3,.qk h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin-bottom:6px}
+.panel .seg button{min-height:36px;padding:0 12px;font-size:14px}
+.panel #v3{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}.panel #v3 button{border-radius:8px}
+.qk{grid-template-columns:1fr 1fr;gap:12px}.qk>div:last-child{grid-column:1/-1}
+.rt{min-height:44px}
+#rthint{font-size:12px}
+.qbar{display:none}.qbar[hidden]{display:none}
+}
 .eb-pick{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:6px;border:1px solid #fff4;background:#2a2a2a;color:#fff;font-size:13px;cursor:pointer}
 .eb-pick input{width:28px;height:24px;border:0;padding:0;background:none}
 .panel h3{font-size:15px;margin-bottom:8px}
@@ -166,6 +181,7 @@ input[type=range]{accent-color:var(--acc)}
 <div class="m3d">
 <div class="stage" id="stage"><div class="load" id="load">Carregando a maquete…</div><div class="hud" id="hud" hidden></div><div class="tools"><button id="edit" aria-pressed="false">Editar</button><button id="walk" aria-pressed="false">Andar</button><button id="hots" aria-pressed="true">Atalhos</button><button id="addb">+ Adicionar</button></div><div class="pad" id="pad" hidden><span></span><button data-key="w" aria-label="Andar para frente">▲</button><span></span><button data-key="a" aria-label="Andar para a esquerda">◀</button><button data-key="s" aria-label="Andar para trás">▼</button><button data-key="d" aria-label="Andar para a direita">▶</button></div><div class="qbar" id="qbar"><button data-q="add">+ Item</button><button data-q="views">Vistas</button><button data-q="hour">Hora <small id="qh">09:00</small></button><button data-q="lights">Luzes <small id="ql">auto</small></button><button data-q="proj" aria-pressed="false">Projetor</button><button data-q="house" aria-pressed="false">Casa</button><button data-q="gate" aria-pressed="false">Portão</button><button data-q="render">Render</button></div><div class="sheet" id="sheet" hidden></div><p class="walkhint" id="whint" hidden>Arraste para olhar · W A S D ou setas para andar · duplo clique para ir até o ponto</p></div>
 <div class="panel">
+<div class="ptitle"><h2>Maquete 3D · área gourmet</h2><p class="hint">Arraste para girar, role para aproximar, clique num ponto para girar em volta dele. Duplo clique leva até o ponto.</p></div>
 <button class="rt" id="rt" aria-pressed="false">Renderizar esta vista</button>
 <p class="hint" id="rthint">Escolha o enquadramento na maquete e clique: o quadro parado é calculado com luz e reflexos reais. Mexer na câmera cancela e volta para a maquete.</p>
 <div class="qk"><div><h3>Luzes</h3><div class="seg" id="lz"></div></div>
@@ -280,6 +296,7 @@ const sheets=[
  ['img/marm-2.jpg','Marmoraria · bancada gourmet'],['img/marc-3.jpg','Marcenaria · prateleiras e armário'],['img/marc-4.jpg','Marcenaria · armário 2,01 m'],['img/marm-3.jpg','Marmoraria · lavabo e lavanderia (bege bahia)']
 ];
 const log=[
+ ['18/12/2026','Versão 18','No computador, a maquete ocupa a tela inteira à esquerda e o painel de controles fica fixo à direita, sem margens sobrando: controles rápidos em duas colunas no topo, vistas em grade e o restante rolando dentro do painel.'],
  ['18/12/2026','Versão 17','Cerca viva da área da frente retirada. Pergolado, janela do quarto, arandelas, porta, janelas estreitas, grade do corredor e planta viraram peças únicas: no Editar, um clique remove, move, gira ou pinta. Paleta de 12 cores de parede (Branco gelo, Bala de coco, Areia, Fendi, Cinza, Grafite, Preto, Verde sálvia, Terracota, Azul petróleo, Madeira, Mostarda) e Outra cor livre. Catálogo com 5 janelas, porta pivotante, 3 pergolados e arandela, e botão Pesquisar imagens. No computador, a maquete e o painel ficam presos na tela, com Luzes, Projetor, Portão, Casa e Editar no topo; no celular a barra ganhou o botão Casa.'],
  ['18/12/2026','Versão 16','Garagem coberta vai até o muro da direita, sem corredor na frente. O corredor direito começa no fundo da garagem, com entrada de grade branca (como na foto); o corredor esquerdo segue ao lado do quarto até a área da frente.'],
  ['18/12/2026','Versão 15','Frente da casa conferida com a foto atual: corredores laterais de 1,00 m abertos dos dois lados até a área da frente; quarto com a janela nova à esquerda e garagem coberta à direita entre eles; viga e pilar de Pratic Stone só sobre a garagem.'],
@@ -333,7 +350,8 @@ show();list();
 }
 </script>
 <script type="module">
-import {start} from './maquete.js?v=17';
+{const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');hh();addEventListener('resize',hh)}
+import {start} from './maquete.js?v=18';
 const $=id=>document.getElementById(id);
 const y=new Date().getFullYear();
 const opts={v3:[['mesa','Mesa'],['bancada','Bancada'],['churrasqueira','Churrasqueira'],['lavabo','Lavabo'],['lavanderia','Lavanderia'],['deposito','Depósito'],['tela','Tela'],['portao','Portão'],['frente','Área da frente'],['garagem','Garagem'],['fachada','Fachada'],['calcada','Calçada'],['corredor','Corredores'],['quintal','Do quintal'],['maquete','Maquete'],['planta','Planta']],
