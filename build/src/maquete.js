@@ -509,6 +509,7 @@ export function start(el, ui) {
 	function snake(x, z) { pot(x, z, 0.2, 0.4); for (let i = 0; i < 9; i++) { const l = bentLeaf(0.07, 0.6 + (i % 3) * 0.15, M.leafB, 0.05, 0.3); l.position.set(x + Math.cos(i * 2.4) * 0.07, 0.38, z + Math.sin(i * 2.4) * 0.07); l.rotation.set(Math.sin(i) * 0.15, i * 2.4, Math.cos(i) * 0.15); root.add(l); } }
 
 	// ---------- pendente de fibra sobre a mesa
+	const addLights = [];
 	const pend = new THREE.Group(); root.add(pend); cutaway.push(pend);
 	const shade = new THREE.Mesh(new THREE.SphereGeometry(0.25, 40, 24), M.lamp); shade.position.set(tx, 1.75, tz); shade.castShadow = true; pend.add(shade);
 	M.lamp.map = T_.rattan.clone(); M.lamp.map.repeat.set(6, 3); M.lamp.map.wrapS = M.lamp.map.wrapT = THREE.RepeatWrapping;
@@ -590,7 +591,7 @@ export function start(el, ui) {
 		scene.environmentIntensity = env * (rtOn ? 1.6 : 1); scene.backgroundIntensity = 1;
 		const on = sunState.lights === 'on' || (sunState.lights === 'auto' && deg < 6);
 		const led = on ? (deg < 0 ? 6 : 2.5) : 0;
-		M.led.emissiveIntensity = led; M.bulb.emissiveIntensity = led * 1.5; pLight.intensity = led * 1.2;
+		M.led.emissiveIntensity = led; M.bulb.emissiveIntensity = led * 1.5; pLight.intensity = led * 1.2; for (const l of addLights) l.intensity = led * (l.distance < 5 ? 0.6 : 1.2);
 		for (const l of roomLights) l.intensity = on ? 4 : 2;
 		renderer.toneMappingExposure = (deg < 0 ? 1.25 : 1.15) * (rtOn ? 1.7 : 1);
 		if (pt && rtOn && pt.scene) { pt.updateEnvironment(); pt.updateLights(); pt.updateMaterials(); }
@@ -608,7 +609,7 @@ export function start(el, ui) {
 		maquete: { p: [11.5, 7.5, 11.0], t: [4.8, 0.6, 2.6] }
 	};
 	let cut = false;
-	function setCut(v) { cut = v; for (const o of cutaway) o.visible = !v; if (pt && rtOn) pt.setScene(scene, camera); dirty(); }
+	function setCut(v) { cut = v; for (const o of cutaway) o.visible = !v && !o.userData.del; if (pt && rtOn) pt.setScene(scene, camera); dirty(); }
 	Object.assign(VIEWS, {
 		churrasqueira: { p: [2.6, 1.55, 3.4], t: [0.4, 1.2, 3.2] },
 		poltronas: { p: [4.4, 1.3, 2.6], t: [4.4, 0.6, 0.3] },
@@ -701,46 +702,204 @@ export function start(el, ui) {
 	pivot.renderOrder = 10; pivot.visible = false; scene.add(pivot);
 	let down = null, pivotT = 0;
 	renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; });
-	// ---------- modo Editar: clicar num item para remover, mover, girar ou mudar a cor (guardado neste navegador)
+	// ---------- modo Editar: clicar num item para remover, arrastar, subir/descer, girar, mudar tamanho e cor (guardado neste navegador)
 	let editOn = false, sel = null;
 	const selBox = new THREE.BoxHelper(undefined, 0xe0864a); selBox.visible = false; selBox.material.depthTest = false; selBox.renderOrder = 11; scene.add(selBox);
-	const items = []; (function idx(o) { for (const c of o.children) { if (c === houseG) { idx(c); continue; } c.userData.eid = items.length; c.userData.home = { p: c.position.clone(), r: c.rotation.y }; items.push(c); } })(root);
+	const items = []; (function idx(o) { for (const c of o.children) { if (c === houseG) { idx(c); continue; } c.userData.eid = items.length; c.userData.home = { p: c.position.clone(), r: c.rotation.y, s: c.scale.x }; items.push(c); } })(root);
 	const EK = 'maquete-edits-' + items.length;
 	let edits = {}; try { edits = JSON.parse(localStorage.getItem(EK) || '{}'); } catch (e) { edits = {}; }
+
+	// itens adicionados (catálogo, foto, modelo 3D): ficam num grupo próprio e guardados à parte
+	const addG = new THREE.Group(); root.add(addG);
+	const AK = 'maquete-added-v1';
+	let added = []; try { added = JSON.parse(localStorage.getItem(AK) || '[]'); } catch (e) { added = []; }
+	const saveAdded = () => { try { localStorage.setItem(AK, JSON.stringify(added))} catch (e) { ui.onError && ui.onError(new Error('Sem espaço no navegador para guardar este item.')); } };
+	const recOf = o => o.userData.addId != null ? (added.find(a => a.id === o.userData.addId) || {}).e || {} : (edits[o.userData.eid] || {});
+	const recFor = o => { if (o.userData.addId != null) { const a = added.find(a => a.id === o.userData.addId); return a.e || (a.e = {}); } return edits[o.userData.eid] || (edits[o.userData.eid] = {}); };
+
+	// giro e escala em volta do centro do item (apoiado no chão, ou preso no teto se estiver no alto)
+	const _b = new THREE.Box3(), _v = new THREE.Vector3();
+	function pivotOf(o) {
+		const h = o.userData.home;
+		if (!h.c) {
+			const keep = [o.position.clone(), o.rotation.y, o.scale.x, o.visible];
+			o.position.copy(h.p); o.rotation.y = h.r; o.scale.setScalar(h.s); o.visible = true; o.updateMatrixWorld(true);
+			_b.setFromObject(o);
+			if (_b.isEmpty()) h.c = h.p.clone();
+			else { const c = _b.getCenter(new THREE.Vector3()); h.c = new THREE.Vector3(c.x, _b.min.y > 1.2 ? _b.max.y : _b.min.y, c.z); }
+			o.position.copy(keep[0]); o.rotation.y = keep[1]; o.scale.setScalar(keep[2]); o.visible = keep[3];
+		}
+		return h.c;
+	}
 	function applyEdit(o) {
-		const e = edits[o.userData.eid] || {}, h = o.userData.home;
-		o.visible = !e.del && (o.parent !== houseG || true);
-		if (e.del) o.visible = false;
-		o.position.set(h.p.x + (e.dx || 0), h.p.y, h.p.z + (e.dz || 0)); o.rotation.y = h.r + (e.ry || 0);
-		if (e.color) o.traverse(m => { if (m.isMesh) { if (!m.userData.ownMat) { m.material = m.material.clone(); m.userData.ownMat = true; } m.material.color.set(e.color); if (m.material.map && !m.userData.keepMap) m.material.map = null; m.material.needsUpdate = true; } });
+		const e = recOf(o), h = o.userData.home, c = pivotOf(o);
+		o.visible = !e.del && !(cut && cutaway.includes(o)); o.userData.del = !!e.del;
+		const ry = e.ry || 0, s = e.sc || 1;
+		_v.copy(h.p).sub(c).applyAxisAngle(THREE.Object3D.DEFAULT_UP, ry).multiplyScalar(s);
+		o.position.copy(c).add(_v); o.position.x += e.dx || 0; o.position.y += e.dy || 0; o.position.z += e.dz || 0;
+		o.rotation.y = h.r + ry; o.scale.setScalar(h.s * s);
+		if (e.color) o.traverse(m => { if (m.isMesh && !m.userData.keepColor) { if (!m.userData.ownMat) { m.material = m.material.clone(); m.userData.ownMat = true; } m.material.color.set(e.color); if (m.material.map && !m.userData.keepMap) m.material.map = null; m.material.needsUpdate = true; } });
 	}
 	for (const o of items) if (edits[o.userData.eid]) applyEdit(o);
 	const saveEdits = () => { try { localStorage.setItem(EK, JSON.stringify(edits)); } catch (e) {} };
-	const NAMES = { };
-	function itemOf(obj) { let o = obj; while (o.parent && o.parent !== root && o.parent !== houseG) o = o.parent; return o.userData.eid != null ? o : null; }
+	function itemOf(obj) { let o = obj; while (o.parent && o.parent !== root && o.parent !== houseG && o.parent !== addG) o = o.parent; return (o.userData.eid != null || o.userData.addId != null) ? o : null; }
+
+	// ---- catálogo de itens prontos (medidas reais, em metros)
+	const capture = fn => { const n = root.children.length; fn(); const g = new THREE.Group(); for (const c of root.children.slice(n)) g.add(c); return g; };
+	function lampLight(g, y) {
+		const l = new THREE.PointLight(0xffc27a, 0, 6, 2); l.position.set(0, y, 0); g.add(l); addLights.push(l);
+		const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), M.bulb); b.position.set(0, y, 0); g.add(b);
+	}
+	const cord = (g, len, x = 0) => { const c = cyl(0.004, 0.004, len, M.black, x, -len / 2, 0, 6, g); c.castShadow = false; return c; };
+	function fabricTex(cols, stripe = 24) {
+		const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
+		for (let i = 0; i < 256; i += stripe) { g.fillStyle = cols[(i / stripe) % cols.length]; g.fillRect(0, i, 256, stripe); }
+		g.globalAlpha = 0.08; for (let i = 0; i < 2000; i++) { g.fillStyle = Math.random() < 0.5 ? '#000' : '#fff'; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 1); }
+		const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+	}
+	const CAT = {
+		pend_cone: { n: 'Pendente cone preto', hang: true, b() { const g = new THREE.Group(); cord(g, 0.75); const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.2, 0.26, 40, 1, true), std({ color: 0x1b1b1b, roughness: 0.45, metalness: 0.6, side: THREE.DoubleSide })); sh.position.y = -0.88; sh.castShadow = true; g.add(sh); lampLight(g, -0.92); return g; } },
+		pend_dome: { n: 'Pendente cúpula dourada', hang: true, b() { const g = new THREE.Group(); cord(g, 0.7); const sh = new THREE.Mesh(new THREE.SphereGeometry(0.24, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: 0xb08d57, roughness: 0.3, metalness: 0.85, side: THREE.DoubleSide })); sh.position.y = -0.94; sh.castShadow = true; g.add(sh); lampLight(g, -0.82); return g; } },
+		pend_rattan: { n: 'Pendente de palha (rattan)', hang: true, b() { const g = new THREE.Group(); cord(g, 0.6); const m = M.rattan.clone(); m.side = THREE.DoubleSide; m.map = M.rattan.map.clone(); m.map.repeat.set(6, 3); m.map.needsUpdate = true; const sh = new THREE.Mesh(new THREE.SphereGeometry(0.3, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.72), m); sh.position.y = -0.9; sh.castShadow = true; g.add(sh); lampLight(g, -0.9); return g; } },
+		pend_trio: { n: 'Trio de globos de vidro', hang: true, b() { const g = new THREE.Group(); box(-0.45, 0.45, -0.03, 0, -0.04, 0.04, M.black, 1, g); const glass = phys({ color: 0xfff6e8, roughness: 0.15, transmission: 0.6, thickness: 0.05, transparent: true, opacity: 0.85 }); [[-0.35, 0.7], [0, 0.9], [0.35, 0.6]].forEach(([x, l]) => { cord(g, l, x); const s = new THREE.Mesh(new THREE.SphereGeometry(0.11, 32, 20), glass); s.position.set(x, -l - 0.1, 0); g.add(s); const lt = new THREE.PointLight(0xffc27a, 0, 4, 2); lt.position.copy(s.position); g.add(lt); addLights.push(lt); }); return g; } },
+		pend_linear: { n: 'Pendente linear de LED 1,20 m', hang: true, b() { const g = new THREE.Group(); cord(g, 0.85, -0.5); cord(g, 0.85, 0.5); box(-0.6, 0.6, -0.9, -0.85, -0.03, 0.03, M.black, 1, g); const led = box(-0.58, 0.58, -0.902, -0.899, -0.02, 0.02, M.led, 1, g); led.castShadow = false; lampLight(g, -0.95); return g; } },
+		lustre: { n: 'Lustre de cristal', hang: true, b() { const g = new THREE.Group(); cord(g, 0.45); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.012, 8, 48), std({ color: 0xd8c08a, metalness: 0.9, roughness: 0.25 })); ring.rotation.x = Math.PI / 2; ring.position.y = -0.5; g.add(ring); const cr = phys({ color: 0xffffff, roughness: 0.02, transmission: 0.9, thickness: 0.02, ior: 1.6 }); for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, r = 0.3 - (i % 2) * 0.12, d = new THREE.Mesh(new THREE.OctahedronGeometry(0.025), cr); d.scale.y = 1.8; d.position.set(Math.cos(a) * r, -0.58 - (i % 3) * 0.06, Math.sin(a) * r); g.add(d); } lampLight(g, -0.55); return g; } },
+		rede: { n: 'Rede de dormir (no teto)', hang: true, b() {
+			const g = new THREE.Group(), L = 2.3, Wd = 1.15;
+			const geo = new THREE.PlaneGeometry(L, Wd, 40, 12); const p = geo.attributes.position;
+			for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getY(i); const u = x / (L / 2), v = z / (Wd / 2); const narrow = 0.25 + 0.75 * Math.sqrt(Math.max(0, 1 - u * u)); p.setXYZ(i, x, -1.8 - 0.45 * (1 - u * u) + 0.28 * v * v * narrow, z * narrow); }
+			geo.computeVertexNormals();
+			const cloth = new THREE.Mesh(geo, std({ map: fabricTex(['#c9473a', '#e9b44c', '#2f6f73', '#f1e6d2', '#9c3d54']), roughness: 0.95, side: THREE.DoubleSide })); cloth.castShadow = true; cloth.receiveShadow = true; cloth.userData.keepMap = true; g.add(cloth);
+			for (const sx of [-1, 1]) {
+				const a = new THREE.Vector3(sx * L / 2, -1.8, 0), b = new THREE.Vector3(sx * (L / 2 + 0.55), -0.02, 0), mid = a.clone().add(b).multiplyScalar(0.5);
+				const r = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, a.distanceTo(b), 6), std({ color: 0xe8dcc4, roughness: 1 })); r.position.copy(mid); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); g.add(r);
+				box(b.x - 0.04, b.x + 0.04, -0.02, 0, -0.04, 0.04, M.steel, 1, g);
+			}
+			return g; } },
+		tapete: { n: 'Tapete 2,00 × 1,40 m', b() { const c = document.createElement('canvas'); c.width = 512; c.height = 360; const x = c.getContext('2d'); x.fillStyle = '#d8ccb6'; x.fillRect(0, 0, 512, 360); x.strokeStyle = '#8a6a4a'; x.lineWidth = 14; x.strokeRect(24, 24, 464, 312); x.globalAlpha = 0.08; for (let i = 0; i < 6000; i++) { x.fillStyle = Math.random() < 0.5 ? '#000' : '#fff'; x.fillRect(Math.random() * 512, Math.random() * 360, 2, 2); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const g = new THREE.Group(); const m = box(-1, 1, 0.001, 0.012, -0.7, 0.7, std({ map: t, roughness: 1 }), 1, g); m.userData.keepMap = true; m.castShadow = false; return g; } },
+		planta: { n: 'Planta grande (ave-do-paraíso)', b: () => capture(() => birdOfParadise(0, 0, 1)) },
+		figueira: { n: 'Figueira-lira', b: () => capture(() => fiddleLeaf(0, 0, 1)) },
+		poltrona: { n: 'Poltrona de madeira', b: () => capture(() => armchair(0, 0, 0)) },
+		cadeira: { n: 'Cadeira da mesa', b: () => capture(() => chair(0, 0, 0)) },
+		puff: { n: 'Puff redondo', b() { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.23, 0.4, 40), std({ color: 0xb9a588, roughness: 0.95 })); m.position.y = 0.2; m.castShadow = true; g.add(m); return g; } },
+		banqueta: { n: 'Banqueta alta', b() { const g = new THREE.Group(); cyl(0.19, 0.19, 0.04, M.chairWood, 0, 0.75, 0, 32, g); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, l = cyl(0.012, 0.012, 0.76, M.black, Math.cos(a) * 0.14, 0.37, Math.sin(a) * 0.14, 8, g); l.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12); } const r = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.008, 6, 32), M.black); r.rotation.x = Math.PI / 2; r.position.y = 0.28; g.add(r); return g; } }
+	};
+
+	// ---- itens a partir de arquivo: foto (recorte com fundo branco removido) ou modelo 3D .glb
+	const IDB = (() => { let dbp = null; const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('maquete-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+		return { put: (k, v) => db().then(d => new Promise((res, rej) => { const t = d.transaction('f', 'readwrite'); t.objectStore('f').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); })),
+			get: k => db().then(d => new Promise((res, rej) => { const r = d.transaction('f').objectStore('f').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })),
+			del: k => db().then(d => new Promise(res => { const t = d.transaction('f', 'readwrite'); t.objectStore('f').delete(k); t.oncomplete = res; })) };
+	})();
+	async function cutout(blob, removeBg) {
+		const img = await createImageBitmap(blob);
+		const k = Math.min(1, 1024 / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+		const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+		if (removeBg) {
+			const d = x.getImageData(0, 0, w, h), p = d.data;
+			// fundo = cor dos cantos; remove o que for parecido e ligado à borda (preenchimento a partir das bordas)
+			const corners = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]].map(([i, j]) => { const o = (j * w + i) * 4; return [p[o], p[o + 1], p[o + 2]]; });
+			const bg = corners.reduce((a, b) => [a[0] + b[0] / 4, a[1] + b[1] / 4, a[2] + b[2] / 4], [0, 0, 0]);
+			const near = o => Math.abs(p[o] - bg[0]) + Math.abs(p[o + 1] - bg[1]) + Math.abs(p[o + 2] - bg[2]) < 60;
+			const seen = new Uint8Array(w * h), st = [];
+			for (let i = 0; i < w; i++) st.push(i, (h - 1) * w + i); for (let j = 0; j < h; j++) st.push(j * w, j * w + w - 1);
+			while (st.length) { const q = st.pop(); if (seen[q]) continue; seen[q] = 1; const o = q * 4; if (!near(o)) continue; p[o + 3] = 0; const i = q % w, j = (q / w) | 0; if (i > 0) st.push(q - 1); if (i < w - 1) st.push(q + 1); if (j > 0) st.push(q - w); if (j < h - 1) st.push(q + w); }
+			x.putImageData(d, 0, 0);
+		}
+		return { c, aspect: h / w };
+	}
+	async function buildFile(rec) {
+		const blob = await IDB.get(rec.file);
+		if (!blob) throw new Error('Arquivo do item não encontrado neste navegador.');
+		const g = new THREE.Group();
+		if (rec.type === 'glb') {
+			const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+			const gl = await new GLTFLoader().parseAsync(await blob.arrayBuffer(), '');
+			const m = gl.scene; m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+			const bb = new THREE.Box3().setFromObject(m), size = bb.getSize(new THREE.Vector3()), k = (rec.size || 1) / Math.max(size.x, size.y, size.z);
+			m.scale.setScalar(k); bb.setFromObject(m); const ctr = bb.getCenter(new THREE.Vector3());
+			m.position.set(-ctr.x, rec.hang ? -bb.max.y : -bb.min.y, -ctr.z); g.add(m);
+		} else {
+			const { c, aspect } = await cutout(blob, rec.bg !== false);
+			const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+			const w = rec.size || 0.6, h = w * aspect;
+			const geo = new THREE.PlaneGeometry(w, h); geo.translate(0, rec.hang ? -h / 2 : h / 2, 0);
+			const m = new THREE.Mesh(geo, std({ map: t, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.7 }));
+			m.castShadow = true; m.userData.keepMap = true; m.userData.billboard = true; g.add(m);
+			if (rec.hang) lampLight(g, -h * 0.6);
+			if (rec.hang) cord(g, 0.001);
+		}
+		return g;
+	}
+	const billboards = [];
+	async function spawn(rec) {
+		const g = rec.type === 'cat' ? CAT[rec.key].b() : await buildFile(rec);
+		g.position.set(rec.x, rec.y, rec.z); g.rotation.y = rec.r || 0;
+		g.userData.addId = rec.id; g.userData.home = { p: g.position.clone(), r: g.rotation.y, s: 1 };
+		addG.add(g); applyEdit(g);
+		g.traverse(o => { if (o.userData.billboard) billboards.push(o); });
+		if (rec.replacePend) { const pe = edits[pend.userData.eid] || (edits[pend.userData.eid] = {}); pe.del = true; applyEdit(pend); saveEdits(); }
+		setSun({}); shadowDirty = true; need = true;
+		if (rtOn) setRT(false);
+		return g;
+	}
+	// onde colocar: no chão à frente da câmera; itens de teto vão para o teto; "trocar o pendente" vai para o lugar do pendente da mesa
+	function placeFor(hang, replacePend) {
+		if (replacePend) return { x: tx, y: H, z: tz };
+		// o ponto para onde a câmera olha, mantido dentro do terreno
+		const p = controls.target.clone();
+		p.x = THREE.MathUtils.clamp(p.x, 0.4, LOTW - 0.4); p.z = THREE.MathUtils.clamp(p.z, 0.4, PATIO - 0.4);
+		return { x: +p.x.toFixed(2), y: hang ? H : 0, z: +p.z.toFixed(2) };
+	}
+	let nextId = added.reduce((m, a) => Math.max(m, a.id), 0) + 1;
+	async function addItem(spec) {
+		const hang = spec.type === 'cat' ? !!CAT[spec.key].hang : !!spec.hang;
+		const rec = { id: nextId++, type: spec.type, key: spec.key, size: spec.size, hang, bg: spec.bg, replacePend: !!spec.replacePend, name: spec.name || (spec.type === 'cat' ? CAT[spec.key].n : spec.type === 'glb' ? 'Modelo 3D' : 'Foto'), ...placeFor(hang, spec.replacePend), r: 0, e: {} };
+		if (spec.blob) { rec.file = 'f' + rec.id + '-' + Date.now(); await IDB.put(rec.file, spec.blob); }
+		const g = await spawn(rec);
+		added.push(rec); saveAdded();
+		if (!editOn) setEdit(true);
+		select(g); ui.onEdits && ui.onEdits(countEdits());
+		return rec.id;
+	}
+	const countEdits = () => Object.keys(edits).length + added.length;
+	setTimeout(async () => { for (const r of added) { try { await spawn(r); } catch (e) { console.warn(e); } } ui.onEdits && ui.onEdits(countEdits()); }, 0);
+
+	// ---- barra de edição
 	const bar = document.createElement('div'); bar.className = 'editbar'; bar.hidden = true; el.appendChild(bar);
 	const SW = ['#f2f0eb', '#d9d2c5', '#c9b79c', '#8a6a4a', '#5a5a5a', '#1f1f1f', '#7f8f6a', '#b36a4a'];
-	bar.innerHTML = `<p class="eb-t">Clique num item da maquete</p><div class="eb-r" hidden><button data-a="del">Remover</button><button data-a="ry">Girar 90°</button><button data-a="mx-">◀</button><button data-a="mz-">▲</button><button data-a="mz">▼</button><button data-a="mx">▶</button><span class="eb-sw">${SW.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</span><button data-a="reset">Voltar ao original</button></div>`;
+	bar.innerHTML = `<p class="eb-t">Clique num item da maquete, ou use Adicionar</p><div class="eb-r" hidden><button data-a="del">Remover</button><button data-a="ry">Girar 15°</button><button data-a="ry90">90°</button><button data-a="up">Subir</button><button data-a="dn">Descer</button><button data-a="big">Maior</button><button data-a="small">Menor</button><button data-a="mx-">◀</button><button data-a="mz-">▲</button><button data-a="mz">▼</button><button data-a="mx">▶</button><span class="eb-sw">${SW.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</span><button data-a="reset">Voltar ao original</button></div>`;
 	const ebT = bar.querySelector('.eb-t'), ebR = bar.querySelector('.eb-r');
 	function select(o) {
 		sel = o; ebR.hidden = !o;
-		if (o) { selBox.setFromObject(o); selBox.visible = true; ebT.textContent = 'Item selecionado: escolha o que fazer (mover anda 10 cm)'; }
-		else { selBox.visible = false; ebT.textContent = 'Clique num item da maquete'; }
+		if (o) { selBox.setFromObject(o); selBox.visible = true; ebT.textContent = (o.userData.addId != null ? (added.find(a => a.id === o.userData.addId) || {}).name + ': ' : 'Item selecionado: ') + 'arraste para mover, ou use os botões'; }
+		else { selBox.visible = false; ebT.textContent = 'Clique num item da maquete, ou use Adicionar'; }
 		need = true;
 	}
-	bar.addEventListener('click', ev => {
+	const r2 = v => Math.round(v * 100) / 100;
+	bar.addEventListener('click', async ev => {
 		const b = ev.target.closest('button'); if (!b || !sel) return;
-		const id = sel.userData.eid, e = edits[id] || (edits[id] = {});
-		const a = b.dataset.a;
+		const e = recFor(sel), a = b.dataset.a;
 		if (b.dataset.c) e.color = b.dataset.c;
-		else if (a === 'del') e.del = true;
-		else if (a === 'ry') e.ry = ((e.ry || 0) + Math.PI / 2) % (Math.PI * 2);
-		else if (a === 'mx' || a === 'mx-') e.dx = Math.round(((e.dx || 0) + (a === 'mx' ? 0.1 : -0.1)) * 100) / 100;
-		else if (a === 'mz' || a === 'mz-') e.dz = Math.round(((e.dz || 0) + (a === 'mz' ? 0.1 : -0.1)) * 100) / 100;
-		else if (a === 'reset') { delete edits[id]; location.reload(); return; }
-		applyEdit(sel); saveEdits(); shadowDirty = true;
+		else if (a === 'del') {
+			if (sel.userData.addId != null) {
+				const i = added.findIndex(x => x.id === sel.userData.addId), rec = added[i];
+				if (rec && rec.replacePend && !added.some(x => x !== rec && x.replacePend)) { const pe = edits[pend.userData.eid]; if (pe) { delete pe.del; applyEdit(pend); saveEdits(); } }
+				if (rec && rec.file) IDB.del(rec.file);
+				added.splice(i, 1); saveAdded(); sel.removeFromParent(); select(null); shadowDirty = true; ui.onEdits && ui.onEdits(countEdits()); return;
+			}
+			e.del = true;
+		}
+		else if (a === 'ry') e.ry = ((e.ry || 0) + Math.PI / 12) % (Math.PI * 2);
+		else if (a === 'ry90') e.ry = ((e.ry || 0) + Math.PI / 2) % (Math.PI * 2);
+		else if (a === 'up' || a === 'dn') e.dy = r2((e.dy || 0) + (a === 'up' ? 0.05 : -0.05));
+		else if (a === 'big' || a === 'small') e.sc = r2(Math.min(4, Math.max(0.2, (e.sc || 1) * (a === 'big' ? 1.1 : 1 / 1.1))));
+		else if (a === 'mx' || a === 'mx-') e.dx = r2((e.dx || 0) + (a === 'mx' ? 0.1 : -0.1));
+		else if (a === 'mz' || a === 'mz-') e.dz = r2((e.dz || 0) + (a === 'mz' ? 0.1 : -0.1));
+		else if (a === 'reset') { if (sel.userData.addId != null) { const rec = added.find(x => x.id === sel.userData.addId); rec.e = {}; } else delete edits[sel.userData.eid]; saveEdits(); saveAdded(); location.reload(); return; }
+		applyEdit(sel); saveEdits(); saveAdded(); shadowDirty = true;
 		if (e.del) select(null); else select(sel);
-		ui.onEdits && ui.onEdits(Object.keys(edits).length);
+		ui.onEdits && ui.onEdits(countEdits());
 	});
 	function setEdit(on) {
 		editOn = on; bar.hidden = !on; if (!on) select(null);
@@ -748,7 +907,31 @@ export function start(el, ui) {
 		if (on && rtOn) setRT(false);
 		ui.onEdit && ui.onEdit(on); need = true;
 	}
-	ui.onEdits && ui.onEdits(Object.keys(edits).length);
+	ui.onEdits && ui.onEdits(countEdits());
+
+	// ---- arrastar o item selecionado pelo chão (ou pelo teto) com o dedo ou o mouse
+	let drag = null; const dragPlane = new THREE.Plane(), _hit = new THREE.Vector3();
+	function rayAt(e) { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); }
+	el.addEventListener('pointerdown', e => {
+		if (!editOn || !sel || e.target !== renderer.domElement) return;
+		rayAt(e);
+		const hit = ray.intersectObject(sel, true)[0]; if (!hit) return;
+		dragPlane.set(new THREE.Vector3(0, 1, 0), -hit.point.y);
+		const rec = recFor(sel);
+		drag = { start: hit.point.clone(), dx: rec.dx || 0, dz: rec.dz || 0, id: e.pointerId };
+		controls.enabled = false;
+	}, true);
+	addEventListener('pointermove', e => {
+		if (!drag || e.pointerId !== drag.id) return;
+		rayAt(e); if (!ray.ray.intersectPlane(dragPlane, _hit)) return;
+		const rec = recFor(sel); rec.dx = r2(drag.dx + _hit.x - drag.start.x); rec.dz = r2(drag.dz + _hit.z - drag.start.z);
+		applyEdit(sel); selBox.setFromObject(sel); need = true;
+	});
+	addEventListener('pointerup', e => {
+		if (!drag || e.pointerId !== drag.id) return;
+		drag = null; saveEdits(); saveAdded(); shadowDirty = true; need = true;
+		setTimeout(() => { controls.enabled = true; }, 0);
+	});
 
 	renderer.domElement.addEventListener('pointerup', e => {
 		if (!down || walk || rtOn) return;
@@ -856,5 +1039,5 @@ export function start(el, ui) {
 		requestAnimationFrame(loop);
 	}
 	setSun(); go('mesa'); resize(); loop();
-	return { setEdit, clearEdits: () => { localStorage.removeItem(EK); location.reload(); }, setGate: on => { gateSt.want = on ? 1 : 0; need = true; }, setHouse: v => { houseG.visible = v; shadowDirty = true; if (pt && rtOn && pt.scene) setRT(false); need = true; }, setProjector: on => { proj.want = on ? 1 : 0; if (rtOn) setRT(false); need = true; }, go, key: (k, on) => { keys[k] = on; }, setWalk, setHots: v => { showHots = v; need = true; }, setSun, solar, SITE, setRT, setFinish, setCut, get cut() { return cut; }, snapshot: () => renderer.domElement.toDataURL('image/jpeg', 0.92) };
+	return { setEdit, clearEdits: () => { localStorage.removeItem(EK); localStorage.removeItem(AK); for (const r of added) if (r.file) IDB.del(r.file); setTimeout(() => location.reload(), 150); }, addItem, catalog: Object.entries(CAT).map(([k, v]) => ({ key: k, name: v.n, hang: !!v.hang })), setGate: on => { gateSt.want = on ? 1 : 0; need = true; }, setHouse: v => { houseG.visible = v; shadowDirty = true; if (pt && rtOn && pt.scene) setRT(false); need = true; }, setProjector: on => { proj.want = on ? 1 : 0; if (rtOn) setRT(false); need = true; }, go, key: (k, on) => { keys[k] = on; }, setWalk, setHots: v => { showHots = v; need = true; }, setSun, solar, SITE, setRT, setFinish, setCut, get cut() { return cut; }, snapshot: () => renderer.domElement.toDataURL('image/jpeg', 0.92) };
 }
