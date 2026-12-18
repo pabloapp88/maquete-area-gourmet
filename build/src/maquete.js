@@ -8,9 +8,10 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 // ---------- medidas (m) a partir da planta: x = largura, z = profundidade, y = altura
-const W = 6.55, D = 3.75, H = 2.70, LOTW = 9.70, PATIO = 6.25, T = 0.15;
+const W = 6.55, D = 3.75, H = 2.70, LOTW = 9.70, PATIO = 8.23, T = 0.15;   // PATIO: fundo da casa principal (quintal até aqui)
 // corredores laterais de 1,00 m ao lado da casa principal; portão P01 1,00 × 2,10 no muro da churrasqueira
-const COR = 1.0, HD = 8, PG0 = D + 1.0, PG1 = D + 2.0;
+// lote 10,00 × 30,00 m (medidas externas dos muros): gourmet + quintal 8,23 | casa 15,50 | área da frente 5,97 (prancha 09)
+const COR = 1.0, HD = 15.5, FY = 5.97, PG0 = D + 1.0, PG1 = D + 2.0;
 const LOW = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700;
 
 export function start(el, ui) {
@@ -144,9 +145,9 @@ export function start(el, ui) {
 	box(-T, LOTW + T, 0, H, -T, 0, M.white);                  // fundo
 	box(-T, 0, 0, H, 0, D + 0.5, M.white);                    // esquerda (gourmet)
 	box(-T, 0, 0, 2.2, D + 0.5, PG0, M.bala);                 // muro esquerdo, com vão do portão
-	box(-T, 0, 0, 2.2, PG1, PATIO, M.bala); box(-T, 0, 0, 2.2, PATIO, PATIO + HD, M.bala, 1, houseG);
+	box(-T, 0, 0, 2.2, PG1, PATIO, M.bala); box(-T, 0, 0, 2.2, PATIO, PATIO + HD + FY, M.bala, 1, houseG);
 	box(-T, 0, 2.12, 2.2, PG0, PG1, M.bala);
-	box(LOTW, LOTW + T, 0, 2.2, D, PATIO, M.bala); box(LOTW, LOTW + T, 0, 2.2, PATIO, PATIO + HD, M.bala, 1, houseG);        // muro direito
+	box(LOTW, LOTW + T, 0, 2.2, D, PATIO, M.bala); box(LOTW, LOTW + T, 0, 2.2, PATIO, PATIO + HD + FY, M.bala, 1, houseG);        // muro direito
 	// portão P01: porta de giro de alumínio, folha com venezianas horizontais, dobradiça no lado da gourmet
 	const gateFrame = std({ color: 0xf2f2f0, roughness: 0.35, metalness: 0.4 });
 	const slat = std({ color: 0x2b2d30, roughness: 0.4, metalness: 0.6 });
@@ -296,11 +297,7 @@ export function start(el, ui) {
 	}
 	applyProj();
 
-	// casa principal: entre os corredores de 1,00 m, do quintal até a fachada da rua
-	const QF = PATIO + HD, QF1 = QF + T, HF = 2.84;            // fachada: face da rua em QF1
-	box(COR, LOTW - COR, 0, HF - 0.14, PATIO, QF, M.bala, 1, houseG);
-	box(COR - 0.05, LOTW - COR + 0.05, HF - 0.14, HF, PATIO - 0.05, QF, M.white, 1, houseG);
-	box(4.2, 5.4, 0, 2.2, PATIO - 0.02, PATIO, M.door, 1, houseG);
+	const QF = PATIO + HD + FY, QF1 = QF + T, HF = 2.84;       // muro da frente (fachada da rua): face da rua em QF1 = 29,85
 
 	// ---------- fachada (foto da frente): grafiato cinza, porcelanato amadeirado, portão e porta pretos, nº 88
 	const FM = {
@@ -315,7 +312,7 @@ export function start(el, ui) {
 	const F = houseG;
 	// trechos de parede (x0, x1, y0, y1) na espessura da fachada
 	const wall = (x0, x1, y0, y1, mat = FM.graf, z0 = QF, z1 = QF1) => box(x0, x1, y0, y1, z0, z1, mat, 1, F);
-	wall(0, 0.17, 0, HF, FM.white, QF, QF1 + 0.03);                    // pilarete branco da esquerda
+	wall(-T, 0.17, 0, HF, FM.white, QF, QF1 + 0.03);                    // pilarete branco da esquerda
 	wall(0.17, 1.42, 0.46, HF); wall(0.17, 1.42, 0, 0.46, FM.grafBase, QF, QF1 + 0.01);
 	wall(1.42, 3.03, 0, 3.05, FM.wood, QF, QF1 + 0.04);               // painel amadeirado, sobe acima da platibanda
 	wall(3.03, 4.25, 0.46, HF); wall(3.03, 4.25, 0, 0.46, FM.grafBase, QF, QF1 + 0.01);
@@ -323,9 +320,9 @@ export function start(el, ui) {
 	wall(7.2, 7.84, 0, HF);
 	wall(7.84, 8.75, 2.26, 2.35);                                      // verga da porta
 	wall(8.75, 9.4, 0, 2.35, FM.wood, QF, QF1 + 0.04);                 // faixa amadeirada da direita
-	wall(9.4, LOTW, 0, 2.5, FM.white, QF, QF1 + 0.03);                 // pilarete branco da direita
-	box(-0.02, 7.84, HF - 0.12, HF + 0.02, QF - 0.05, QF1 + 0.06, FM.white, 1, F);   // rufo/pingadeira branca da platibanda
-	box(7.2, LOTW, 2.35, 2.5, QF - 0.05, QF1 + 0.45, FM.white, 1, F);                 // marquise da entrada social
+	wall(9.4, LOTW + T, 0, 2.5, FM.white, QF, QF1 + 0.03);                 // pilarete branco da direita
+	box(-T - 0.02, 7.84, HF - 0.12, HF + 0.02, QF - 0.05, QF1 + 0.06, FM.white, 1, F);   // rufo/pingadeira branca da platibanda
+	box(7.2, LOTW + T + 0.02, 2.35, 2.5, QF - 0.05, QF1 + 0.45, FM.white, 1, F);                 // marquise da entrada social
 	// portão basculante/de correr preto 2,95 × 2,26: venezianas no alto e três chapas
 	box(4.25, 7.2, 0, 2.26, QF + 0.02, QF + 0.05, M.soot, 1, F);
 	for (let i = 0; i < 3; i++) box(4.27, 7.18, 0.02 + i * 0.63, 0.02 + (i + 1) * 0.63 - 0.012, QF + 0.05, QF + 0.09, FM.metal, 1, F);
@@ -385,6 +382,65 @@ export function start(el, ui) {
 		const gm = new THREE.Mesh(gg, M.white); gm.rotation.y = -Math.PI / 2; gm.position.set(gx + T, 0, 0); gm.castShadow = gm.receiveShadow = true; root.add(gm); cutaway.push(gm);
 	}
 	cutaway.push(box(-T, LOTW + T, H, yLow + (rz1) * slope, -T, 0, M.white));
+
+	// ---------- casa principal 15,50 m (entre os corredores de 1,00 m), telhado cerâmico em duas águas escondido pela platibanda
+	const QH = PATIO + HD, X0 = COR, X1 = LOTW - COR, XC = (X0 + X1) / 2, HE = 3.3;   // QH = frente da casa
+	const GZ = QH - 5.2, GX0 = 4.56;                                                     // garagem coberta: 5,20 m de fundo
+	box(X0, X1, 0, HE, PATIO, GZ, M.white, 1, houseG);
+	box(X0, GX0, 0, HE, GZ, QH, M.white, 1, houseG);                                    // frente esquerda (varanda)
+	box(X1 - 0.15, X1, 0, HE, GZ, QH, M.bala, 1, houseG);                                // parede direita da garagem
+	box(GX0, X1, 2.94, HE, GZ, QH, M.ceil, 1, houseG);                                   // laje da garagem
+	box(4.2, 5.4, 0, 2.2, PATIO - 0.02, PATIO, M.door, 1, houseG);                       // porta para o quintal
+	// platibanda branca da frente
+	box(X0, X1, HE, 4.54, QH - 0.15, QH, M.white, 1, houseG);
+	box(X0 - 0.05, X1 + 0.05, 4.54, 4.6, QH - 0.2, QH + 0.03, M.white, 1, houseG);
+	// telhado: duas águas de 30%, cumeeira no meio, caindo para os corredores
+	{
+		const ov = 0.4, run = XC - X0 + ov, rise = run * 0.3, len = Math.hypot(run, rise), zl = QH - 0.15 - (PATIO - ov);
+		for (const s of [-1, 1]) {
+			const g = new THREE.BoxGeometry(len, 0.05, zl);
+			const uv = g.attributes.uv, pp = g.attributes.position; for (let i = 0; i < pp.count; i++) uv.setXY(i, (pp.getZ(i) + 20) / 1.0, (pp.getX(i) + 5) / 0.8);
+			const m = new THREE.Mesh(g, roofM); m.rotation.z = -s * Math.atan(0.3);
+			m.position.set(XC + s * run / 2, HE - ov * 0.3 + rise / 2 + 0.03, (PATIO - ov + QH - 0.15) / 2); m.castShadow = m.receiveShadow = true; houseG.add(m);
+		}
+		const cume = box(XC - 0.1, XC + 0.1, HE - ov * 0.3 + rise, HE - ov * 0.3 + rise + 0.08, PATIO - ov, QH - 0.15, roofM, 1, houseG);
+		// oitão do fundo (lado do quintal)
+		const sh = new THREE.Shape(); sh.moveTo(X0, HE); sh.lineTo(X1, HE); sh.lineTo(XC, HE + (XC - X0) * 0.3); sh.lineTo(X0, HE);
+		const og = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: T, bevelEnabled: false }), M.white); og.position.z = PATIO; og.castShadow = og.receiveShadow = true; houseG.add(og);
+	}
+	// frente da casa (fachada interna, pranchas 08 a 11): janela nova 0,80 × 1,80, arandelas pretas
+	box(1.35, 2.15, 0.4, 2.2, QH - 0.02, QH + 0.03, M.black, 1, houseG);
+	box(1.39, 2.11, 0.44, 2.16, QH + 0.03, QH + 0.035, M.glass, 1, houseG);
+	box(1.39, 2.11, 1.29, 1.31, QH + 0.03, QH + 0.04, M.black, 1, houseG); box(1.74, 1.76, 0.44, 2.16, QH + 0.03, QH + 0.04, M.black, 1, houseG);
+	for (const x of [2.95, 3.65]) { box(x - 0.05, x + 0.05, 1.62, 1.8, QH, QH + 0.1, M.black, 1, houseG); const b = box(x - 0.03, x + 0.03, 1.6, 1.62, QH + 0.02, QH + 0.08, M.bulb, 1, houseG); b.castShadow = false; }
+	// garagem: piso de porcelanato, fundo em bala de coco com porta e duas janelas estreitas, viga revestida em Pratic Stone 3035 com LED
+	box(GX0, X1, 0, 0.012, GZ, QH, M.porc, 0.8, houseG);
+	box(GX0, X1 - 0.15, 0, 2.94, GZ, GZ + 0.02, M.bala, 1, houseG);
+	box(5.3, 6.2, 0, 2.1, GZ + 0.02, GZ + 0.06, M.door, 1, houseG);
+	box(5.4, 6.1, 0.9, 1.9, GZ + 0.06, GZ + 0.065, M.glass, 1, houseG);
+	box(6.02, 6.12, 1.0, 1.03, GZ + 0.06, GZ + 0.1, M.black, 1, houseG);
+	for (const x of [6.6, 7.1]) { box(x, x + 0.28, 0.9, 2.1, GZ + 0.02, GZ + 0.05, M.black, 1, houseG); box(x + 0.03, x + 0.25, 0.93, 2.07, GZ + 0.05, GZ + 0.055, M.glass, 1, houseG); }
+	box(4.41, LOTW, 2.94, 3.44, QH - 0.3, QH + 0.05, M.stone, 0.6, houseG);             // viga de pedra
+	box(LOTW - 0.3, LOTW, 0, 3.44, QH - 0.3, QH + 0.05, M.stone, 0.6, houseG);           // pilar de pedra (direita)
+	{ const l = box(4.45, LOTW - 0.32, 2.925, 2.94, QH - 0.05, QH - 0.02, M.led, 1, houseG); l.castShadow = false; }
+	// pergolado amadeirado 3,71 × 2,00, altura 3,29, réguas 0,11 a cada 0,15
+	{
+		const px0 = 0.2, px1 = px0 + 3.71, pz1 = QH + 2.0, py = 3.29, pw = std({ map: T_.wood, color: 0x8a6a50, roughness: 0.6 });
+		for (const x of [px0, px1 - 0.11]) box(x, x + 0.11, 0, py - 0.11, pz1 - 0.11, pz1, pw, 1, houseG);   // pilares
+		box(px0, px1, py - 0.22, py - 0.11, pz1 - 0.11, pz1, pw, 1, houseG);                                 // viga da frente
+		box(px0, px1, py - 0.22, py - 0.11, QH, QH + 0.11, pw, 1, houseG);                                   // viga junto à casa
+		for (let x = px0; x < px1 - 0.05; x += 0.26) box(x, x + 0.11, py - 0.11, py, QH - 0.05, pz1 + 0.12, pw, 1, houseG);
+		// buganvília por cima
+		const flo = [std({ color: 0xd8409a, roughness: 0.8 }), std({ color: 0x3f7a35, roughness: 0.9 }), std({ color: 0xe66ab4, roughness: 0.8 })];
+		for (let i = 0; i < 140; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.035 + (i % 3) * 0.015, 1), flo[i % 3]); m.position.set(px0 + 0.1 + ((i * 0.618) % 1) * 3.5, py + 0.02 + (i % 4) * 0.025, QH + 0.05 + ((i * 0.377) % 1) * (i % 5 ? 1.2 : 2.05)); m.castShadow = true; houseG.add(m); }
+	}
+	// área da frente: piso de concreto com juntas de grama (0,97 + 1,25…), cerca viva à direita, planta à esquerda
+	box(0, LOTW, -0.03, -0.005, QH, QF, M.conc, 2, houseG);
+	for (let d = 0.97; d < QF - QH - 0.5; d += 1.25) box(0, LOTW - 0.3, -0.008, -0.002, QF - d - 0.05, QF - d, M.grass, 1, houseG);
+	box(LOTW - 0.3, LOTW, -0.03, 0.08, QH + 0.05, QF, M.soil, 1, houseG);
+	const hedge = std({ color: 0x3d6b2e, roughness: 1 });
+	for (let z = QH + 0.35; z < QF - 0.2; z += 0.45) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.2, 2.4 + ((z * 7) % 1) * 0.6, 8), hedge); c.position.set(LOTW - 0.16, 1.3, z); c.castShadow = true; houseG.add(c); }
+	{ const n = root.children.length; birdOfParadise(0.55, QF - 0.7, 0.9); for (const c of root.children.slice(n)) houseG.add(c); }
 	// rodapé de porcelanato 7 cm
 	box(0.001, 0.012, 0, 0.07, 3.65, D + 0.5, M.porc, 0.8);
 	box(0, W, 0, 0.07, 0.001, 0.012, M.porc, 0.8);
@@ -585,7 +641,7 @@ export function start(el, ui) {
 	sun.castShadow = true; sun.shadow.mapSize.set(LOW ? 1536 : 2048, LOW ? 1536 : 2048);
 	const sc = sun.shadow.camera; sc.left = -12; sc.right = 12; sc.top = 12; sc.bottom = -12; sc.near = 1; sc.far = 50;
 	sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4;
-	sun.target.position.set(LOTW / 2, 0, PATIO / 2);
+	sun.target.position.set(LOTW / 2, 0, 3.6);
 	scene.add(sun, sun.target);
 
 	function skyTexture(top, horizon, groundC, glowDir, glowC) {
@@ -636,7 +692,7 @@ export function start(el, ui) {
 		const { el, az } = solar(sunState.date, sunState.hour);
 		const deg = el * 180 / Math.PI;
 		const d = sunDir(Math.max(el, 0.02), az);
-		{ const big = houseG.visible, r = big ? 15 : 12; sun.target.position.set(LOTW / 2, 0, big ? (PATIO + HD) / 2 + 1 : PATIO / 2); if (sc.right !== r) { sc.left = sc.bottom = -r; sc.right = sc.top = r; sc.updateProjectionMatrix(); } }
+		{ const big = houseG.visible, r = big ? 19 : 12; sun.target.position.set(LOTW / 2, 0, big ? 14.85 : 3.6); if (sc.right !== r) { sc.left = sc.bottom = -r; sc.right = sc.top = r; sc.updateProjectionMatrix(); } }
 		sun.position.copy(sun.target.position).addScaledVector(d, 25);
 		const day = Math.max(0, Math.min(1, deg / 12)), gold = Math.max(0, Math.min(1, deg / 25));
 		sun.color.copy(lerpC(0xff9a4a, 0xfff1df, gold));
@@ -681,18 +737,21 @@ export function start(el, ui) {
 		deposito: { p: [9.45, 1.6, 1.55], t: [8.2, 0.9, 0.4] },
 		telhado: { p: [4.8, 9, 14], t: [4.8, 2.5, 2] },
 		portao: { p: [2.9, 1.55, 5.9], t: [-0.15, 1.05, 5.2] },
-		corredor: { p: [0.5, 1.6, 5.7], t: [0.5, 1.3, 12] },
+		corredor: { p: [0.5, 1.6, 6.2], t: [0.5, 1.3, 16] },
 		tela: { p: [2.3, 1.25, 3.45], t: [6.5, 1.65, 1.9] },
 		tela_p: { p: [1.7, 1.2, 3.45], t: [6.5, 1.55, 2.0] },
-		corredor2: { p: [9.2, 1.6, 5.7], t: [9.2, 1.3, 12] },
-		fachada: { p: [4.85, 1.6, 25.5], t: [4.85, 1.45, 14.4] },
-		fachada_p: { p: [4.85, 1.65, 31], t: [4.85, 1.6, 14.4] },
-		calcada: { p: [10.6, 1.6, 15.2], t: [3.0, 1.2, 14.2] }
+		corredor2: { p: [9.2, 1.6, 6.2], t: [9.2, 1.3, 16] },
+		frente: { p: [8.6, 1.6, 29.3], t: [3.6, 1.7, 23.9] },
+		frente_p: { p: [8.8, 1.6, 29.5], t: [4.2, 1.8, 23.9] },
+		garagem: { p: [6.6, 1.6, 28.6], t: [6.6, 1.3, 20] },
+		fachada: { p: [4.85, 1.6, 30 + 11], t: [4.85, 1.45, 30] },
+		fachada_p: { p: [4.85, 1.65, 30 + 16.5], t: [4.85, 1.6, 30] },
+		calcada: { p: [10.6, 1.6, 30.8], t: [3.0, 1.2, 29.8] }
 	});
 	let fly = null;
 	function go(name, cutOverride) {
 		const v = (camera.aspect < 0.9 && VIEWS[name + '_p']) || VIEWS[name]; if (!v) return;
-		if ((name.startsWith('corredor') || name === 'fachada' || name === 'calcada') && !houseG.visible) { houseG.visible = true; setSun({}); ui.onHouse && ui.onHouse(true); }
+		if ((name.startsWith('corredor') || ['fachada', 'calcada', 'frente', 'garagem'].includes(name)) && !houseG.visible) { houseG.visible = true; setSun({}); ui.onHouse && ui.onHouse(true); }
 		if (rtOn) setRT(false);
 		setCut(cutOverride ?? (name === 'planta' || name === 'maquete'));
 		fly = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: new THREE.Vector3(...v.p), q1: new THREE.Vector3(...v.t) };
@@ -711,7 +770,7 @@ export function start(el, ui) {
 	const HOTS = [
 		['bancada', 'Bancada', [0.3, 1.25, 1.4]], ['churrasqueira', 'Churrasqueira', [0.4, 2.0, 3.25]], ['mesa', 'Mesa', [3.25, 1.05, 2.15]],
 		['poltronas', 'Poltronas', [4.4, 1.0, 0.45]], ['tela', 'Tela / projetor', [6.4, 2.45, 2.2]], ['lavabo', 'Lavabo', [7.3, 2.0, 0.8]], ['deposito', 'Depósito', [8.85, 2.0, 0.8]],
-		['lavanderia', 'Lavanderia', [7.8, 2.0, 2.7]], ['quintal', 'Quintal', [5.0, 1.2, 5.0]], ['portao', 'Portão', [0.05, 2.4, 5.25]], ['corredor', 'Corredor 1 m', [0.5, 1.6, 7.2]], ['corredor2', 'Corredor 1 m', [9.2, 1.6, 7.2]], ['fachada', 'Fachada', [4.85, 3.3, 14.6]], ['telhado', 'Telhado', [4.8, 4.0, 2.0]]
+		['lavanderia', 'Lavanderia', [7.8, 2.0, 2.7]], ['quintal', 'Quintal', [5.0, 1.2, 5.0]], ['portao', 'Portão', [0.05, 2.4, 5.25]], ['corredor', 'Corredor 1 m', [0.5, 1.6, PATIO + 1]], ['corredor2', 'Corredor 1 m', [9.2, 1.6, PATIO + 1]], ['frente', 'Área da frente', [3.0, 2.4, 26.6]], ['fachada', 'Fachada', [4.85, 3.3, 30.2]], ['telhado', 'Telhado', [4.8, 4.0, 2.0]]
 	];
 	const hotLayer = document.createElement('div'); hotLayer.className = 'hots'; el.appendChild(hotLayer);
 	hotLayer.innerHTML = HOTS.map(([k, n]) => `<button class="hot" data-k="${k}">${n}</button>`).join('');
@@ -725,8 +784,8 @@ export function start(el, ui) {
 		const w = el.clientWidth, h = el.clientHeight;
 		HOTS.forEach(([k, , pos], i) => {
 			hv.set(...pos).project(camera);
-			const street = houseG.visible && camera.position.z > PATIO + HD + 0.3;
-			const vis = !(street && k !== 'fachada') && !((k.startsWith('corredor') || k === 'fachada') && !houseG.visible) && hv.z < 1 && Math.abs(hv.x) < 1.05 && Math.abs(hv.y) < 1.05 && camera.position.distanceTo(new THREE.Vector3(...pos)) > 0.9;
+			const street = houseG.visible && camera.position.z > PATIO + HD + 0.2;
+			const vis = !(street && k !== 'fachada' && k !== 'frente') && !((k.startsWith('corredor') || k === 'fachada' || k === 'frente') && !houseG.visible) && hv.z < 1 && Math.abs(hv.x) < 1.05 && Math.abs(hv.y) < 1.05 && camera.position.distanceTo(new THREE.Vector3(...pos)) > 0.9;
 			const b = hotEls[i]; b.style.display = vis ? '' : 'none';
 			if (vis) b.style.transform = `translate(${(hv.x * 0.5 + 0.5) * w}px,${(-hv.y * 0.5 + 0.5) * h}px) translate(-50%,-50%)`;
 		});
@@ -915,7 +974,7 @@ export function start(el, ui) {
 		if (replacePend) return { x: tx, y: H, z: tz };
 		// o ponto para onde a câmera olha, mantido dentro do terreno
 		const p = controls.target.clone();
-		p.x = THREE.MathUtils.clamp(p.x, 0.4, LOTW - 0.4); p.z = THREE.MathUtils.clamp(p.z, 0.4, PATIO - 0.4);
+		p.x = THREE.MathUtils.clamp(p.x, 0.4, LOTW - 0.4); p.z = THREE.MathUtils.clamp(p.z, 0.4, houseG.visible ? QF - 0.4 : PATIO - 0.4);
 		return { x: +p.x.toFixed(2), y: hang ? H : 0, z: +p.z.toFixed(2) };
 	}
 	let nextId = added.reduce((m, a) => Math.max(m, a.id), 0) + 1;
