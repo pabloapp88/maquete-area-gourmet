@@ -275,6 +275,7 @@ const sheets=[
  ['img/marm-2.jpg','Marmoraria · bancada gourmet'],['img/marc-3.jpg','Marcenaria · prateleiras e armário'],['img/marc-4.jpg','Marcenaria · armário 2,01 m'],['img/marm-3.jpg','Marmoraria · lavabo e lavanderia (bege bahia)']
 ];
 const log=[
+ ['18/12/2026','Versão 13','Fachada da frente modelada a partir da foto: grafiato cinza, painéis em porcelanato amadeirado, platibanda com pingadeira branca e arandelas, portão da garagem e porta social pretos com venezianas, número 88, interfone, marquise da entrada, calçada com rampa, meio-fio, rua e poste. Novas vistas Fachada e Calçada (mostram a casa sozinhas). Corredores laterais mantidos com 1,00 m de cada lado, da área gourmet até a fachada.'],
  ['18/12/2026','Versão 12','Novo botão + Adicionar: catálogo com 5 modelos de lustre e pendente (com opção de trocar o pendente da mesa), rede pendurada no teto, tapete, plantas, poltrona, cadeira, puff e banqueta; também aceita foto JPEG/PNG do celular ou link de imagem da internet (o fundo branco é recortado) e modelo 3D .glb. No Editar, os itens agora são arrastados com o dedo ou o mouse e ganharam Subir, Descer, Maior, Menor e giro de 15°.'],
  ['13/12/2026','Versão 11','Marcenaria e marmoraria aplicadas na maquete: cuba da gourmet na área molhada (1,00 a 2,00 m), armários com 0,70 m de altura; lavabo com bancada maciça bege bahia 0,80 × 0,45 × 0,20 e prateleiras de MDF beige; lavanderia com tampo bege bahia, frontão de 0,12 m, armário de 3 portas e prateleira de freijó 2,18 m. Prancha de marmoraria do lavabo e lavanderia incluída no Projeto.'],
  ['13/12/2026','Versão 10','Barra rápida sobre a maquete (Vistas, Hora com atalhos de manhã a noite, Luzes, Projetor, Portão, Render), pensada para o celular; maquete ocupa a tela no celular e abre o ângulo em pé; atalhos começam escondidos no celular. Mais leve: sombras só são recalculadas quando algo muda.'],
@@ -323,10 +324,10 @@ show();list();
 }
 </script>
 <script type="module">
-import {start} from './maquete.js?v=12c';
+import {start} from './maquete.js?v=13';
 const $=id=>document.getElementById(id);
 const y=new Date().getFullYear();
-const opts={v3:[['mesa','Mesa'],['bancada','Bancada'],['churrasqueira','Churrasqueira'],['lavabo','Lavabo'],['lavanderia','Lavanderia'],['deposito','Depósito'],['tela','Tela'],['portao','Portão'],['corredor','Corredores'],['quintal','Do quintal'],['maquete','Maquete'],['planta','Planta']],
+const opts={v3:[['mesa','Mesa'],['bancada','Bancada'],['churrasqueira','Churrasqueira'],['lavabo','Lavabo'],['lavanderia','Lavanderia'],['deposito','Depósito'],['tela','Tela'],['portao','Portão'],['fachada','Fachada'],['calcada','Calçada'],['corredor','Corredores'],['quintal','Do quintal'],['maquete','Maquete'],['planta','Planta']],
 dt:[['hoje','Hoje'],['0321','21 mar'],['0621','21 jun'],['0923','23 set'],['1221','21 dez']],
 lz:[['auto','Automático'],['on','Acesas'],['off','Apagadas']],
 parede:[['off','Off-white'],['salvia','Verde sálvia'],['terra','Terracota']],

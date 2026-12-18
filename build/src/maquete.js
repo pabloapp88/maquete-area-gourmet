@@ -147,7 +147,6 @@ export function start(el, ui) {
 	box(-T, 0, 0, 2.2, PG1, PATIO, M.bala); box(-T, 0, 0, 2.2, PATIO, PATIO + HD, M.bala, 1, houseG);
 	box(-T, 0, 2.12, 2.2, PG0, PG1, M.bala);
 	box(LOTW, LOTW + T, 0, 2.2, D, PATIO, M.bala); box(LOTW, LOTW + T, 0, 2.2, PATIO, PATIO + HD, M.bala, 1, houseG);        // muro direito
-	box(-T, LOTW + T, 0, 2.2, PATIO + HD, PATIO + HD + T, M.bala, 1, houseG);
 	// portão P01: porta de giro de alumínio, folha com venezianas horizontais, dobradiça no lado da gourmet
 	const gateFrame = std({ color: 0xf2f2f0, roughness: 0.35, metalness: 0.4 });
 	const slat = std({ color: 0x2b2d30, roughness: 0.4, metalness: 0.6 });
@@ -297,10 +296,73 @@ export function start(el, ui) {
 	}
 	applyProj();
 
-	// casa principal ao fundo do quintal (fachada)
-	box(COR, LOTW - COR, 0, 3.2, PATIO, PATIO + HD, M.bala, 1, houseG);
-	box(COR - 0.05, LOTW - COR + 0.05, 3.2, 3.35, PATIO - 0.05, PATIO + HD, M.white, 1, houseG);
+	// casa principal: entre os corredores de 1,00 m, do quintal até a fachada da rua
+	const QF = PATIO + HD, QF1 = QF + T, HF = 2.84;            // fachada: face da rua em QF1
+	box(COR, LOTW - COR, 0, HF - 0.14, PATIO, QF, M.bala, 1, houseG);
+	box(COR - 0.05, LOTW - COR + 0.05, HF - 0.14, HF, PATIO - 0.05, QF, M.white, 1, houseG);
 	box(4.2, 5.4, 0, 2.2, PATIO - 0.02, PATIO, M.door, 1, houseG);
+
+	// ---------- fachada (foto da frente): grafiato cinza, porcelanato amadeirado, portão e porta pretos, nº 88
+	const FM = {
+		graf: std({ color: 0xb9b6b0, roughness: 1, normalMap: T_.plaster, normalScale: new THREE.Vector2(1.1, 1.1) }),
+		grafBase: std({ color: 0xcac7c1, roughness: 1, normalMap: T_.plaster, normalScale: new THREE.Vector2(0.6, 0.6) }),
+		wood: std({ map: T_.wood, color: 0x8a7766, roughness: 0.55 }),
+		walk: std({ color: 0xb3ada3, roughness: 1, normalMap: T_.plaster, normalScale: new THREE.Vector2(0.5, 0.5) }),
+		metal: std({ color: 0x1e2226, roughness: 0.42, metalness: 0.55 }),
+		white: std({ color: 0xf3f3f1, roughness: 0.85 }),
+		street: std({ color: 0x7a6f64, roughness: 1, normalMap: T_.plaster, normalScale: new THREE.Vector2(0.4, 0.4) })
+	};
+	const F = houseG;
+	// trechos de parede (x0, x1, y0, y1) na espessura da fachada
+	const wall = (x0, x1, y0, y1, mat = FM.graf, z0 = QF, z1 = QF1) => box(x0, x1, y0, y1, z0, z1, mat, 1, F);
+	wall(0, 0.17, 0, HF, FM.white, QF, QF1 + 0.03);                    // pilarete branco da esquerda
+	wall(0.17, 1.42, 0.46, HF); wall(0.17, 1.42, 0, 0.46, FM.grafBase, QF, QF1 + 0.01);
+	wall(1.42, 3.03, 0, 3.05, FM.wood, QF, QF1 + 0.04);               // painel amadeirado, sobe acima da platibanda
+	wall(3.03, 4.25, 0.46, HF); wall(3.03, 4.25, 0, 0.46, FM.grafBase, QF, QF1 + 0.01);
+	wall(4.25, 7.2, 2.26, HF);                                         // verga do portão
+	wall(7.2, 7.84, 0, HF);
+	wall(7.84, 8.75, 2.26, 2.35);                                      // verga da porta
+	wall(8.75, 9.4, 0, 2.35, FM.wood, QF, QF1 + 0.04);                 // faixa amadeirada da direita
+	wall(9.4, LOTW, 0, 2.5, FM.white, QF, QF1 + 0.03);                 // pilarete branco da direita
+	box(-0.02, 7.84, HF - 0.12, HF + 0.02, QF - 0.05, QF1 + 0.06, FM.white, 1, F);   // rufo/pingadeira branca da platibanda
+	box(7.2, LOTW, 2.35, 2.5, QF - 0.05, QF1 + 0.45, FM.white, 1, F);                 // marquise da entrada social
+	// portão basculante/de correr preto 2,95 × 2,26: venezianas no alto e três chapas
+	box(4.25, 7.2, 0, 2.26, QF + 0.02, QF + 0.05, M.soot, 1, F);
+	for (let i = 0; i < 3; i++) box(4.27, 7.18, 0.02 + i * 0.63, 0.02 + (i + 1) * 0.63 - 0.012, QF + 0.05, QF + 0.09, FM.metal, 1, F);
+	for (let i = 0; i < 6; i++) box(4.27, 7.18, 1.92 + i * 0.055, 1.92 + i * 0.055 + 0.03, QF + 0.06, QF + 0.09, FM.metal, 1, F);
+	// porta social preta 0,91 × 2,26 com puxador vertical e veneziana no alto
+	box(7.84, 8.75, 0, 2.26, QF + 0.02, QF + 0.05, M.soot, 1, F);
+	box(7.86, 8.73, 0.01, 1.9, QF + 0.05, QF + 0.09, FM.metal, 1, F);
+	for (let i = 0; i < 6; i++) box(7.86, 8.73, 1.92 + i * 0.055, 1.92 + i * 0.055 + 0.03, QF + 0.06, QF + 0.09, FM.metal, 1, F);
+	cyl(0.012, 0.012, 0.6, M.steel, 7.98, 1.15, QF + 0.14, 10, F);
+	for (const y of [0.88, 1.42]) box(7.97, 7.99, y - 0.01, y + 0.01, QF + 0.09, QF + 0.14, M.steel, 1, F);
+	// número 88, interfone e caixa do medidor
+	{
+		const c = document.createElement('canvas'); c.width = 256; c.height = 160; const g = c.getContext('2d');
+		g.clearRect(0, 0, 256, 160); g.fillStyle = '#1b1b1b'; g.font = 'bold 120px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('88', 128, 85);
+		const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+		const n = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.16), std({ map: t, transparent: true, roughness: 0.5 })); n.position.set(7.52, 2.02, QF1 + 0.005); F.add(n);
+	}
+	box(7.44, 7.6, 1.45, 1.6, QF1, QF1 + 0.03, std({ color: 0xf0f0f0, roughness: 0.4 }), 1, F);
+	box(7.3, 7.66, 1.2, 1.32, QF1, QF1 + 0.02, M.soot, 1, F);
+	box(0.27, 0.7, 0.14, 0.46, QF1 + 0.01, QF1 + 0.06, FM.white, 1, F); box(0.32, 0.65, 0.2, 0.4, QF1 + 0.06, QF1 + 0.07, M.soot, 1, F);
+	// arandelas pretas sob a platibanda e duas no painel amadeirado
+	const sconce = (x, y, z) => { box(x - 0.04, x + 0.04, y - 0.06, y + 0.06, z, z + 0.06, M.black, 1, F); const b = box(x - 0.025, x + 0.025, y - 0.075, y - 0.06, z + 0.01, z + 0.05, M.bulb, 1, F); b.castShadow = false; };
+	for (const x of [0.7, 1.6, 2.6, 3.6, 4.6, 5.4, 6.2, 6.9]) sconce(x, HF - 0.2, QF1 + 0.04);
+	for (const x of [1.95, 2.5]) sconce(x, 1.4, QF1 + 0.04);
+	// calçada com rampa da garagem, meio-fio e rua de terra batida
+	const ZS = QF1, ZC = QF1 + 1.3;
+	box(-3, 4.1, 0, 0.14, ZS, ZC, FM.walk, 2, F); box(7.35, LOTW + 1.2, 0, 0.14, ZS, ZC, FM.walk, 2, F);
+	{
+		// rampa da garagem: desce da soleira (0,14) até a rua
+		const len = ZC - ZS + 0.08, g = new THREE.PlaneGeometry(3.25, len, 1, 4); g.rotateX(-Math.PI / 2);
+		const ps = g.attributes.position; for (let i = 0; i < ps.count; i++) ps.setY(i, 0.14 * (0.5 - ps.getZ(i) / len)); g.computeVertexNormals();
+		const m = new THREE.Mesh(g, FM.walk); m.position.set(5.725, 0, ZS + len / 2); m.receiveShadow = true; F.add(m);
+	}
+	box(-3, LOTW + 1.2, -0.04, 0.14, ZC, ZC + 0.08, FM.walk, 1, F);                // meio-fio
+	box(-12, LOTW + 12, -0.05, -0.02, ZC + 0.08, ZC + 8, FM.street, 3, F);       // rua
+	// poste de concreto à esquerda (como na foto)
+	cyl(0.1, 0.14, 8, std({ color: 0xc9c7c2, roughness: 0.9 }), -1.3, 4, ZC - 0.25, 12, F);
 
 	// ---------- teto, viga e cobertura
 	const ceil = box(0, W, H, H + 0.08, 0, D + 0.5, M.ceil); cutaway.push(ceil);
@@ -574,6 +636,7 @@ export function start(el, ui) {
 		const { el, az } = solar(sunState.date, sunState.hour);
 		const deg = el * 180 / Math.PI;
 		const d = sunDir(Math.max(el, 0.02), az);
+		{ const big = houseG.visible, r = big ? 15 : 12; sun.target.position.set(LOTW / 2, 0, big ? (PATIO + HD) / 2 + 1 : PATIO / 2); if (sc.right !== r) { sc.left = sc.bottom = -r; sc.right = sc.top = r; sc.updateProjectionMatrix(); } }
 		sun.position.copy(sun.target.position).addScaledVector(d, 25);
 		const day = Math.max(0, Math.min(1, deg / 12)), gold = Math.max(0, Math.min(1, deg / 25));
 		sun.color.copy(lerpC(0xff9a4a, 0xfff1df, gold));
@@ -621,12 +684,15 @@ export function start(el, ui) {
 		corredor: { p: [0.5, 1.6, 5.7], t: [0.5, 1.3, 12] },
 		tela: { p: [2.3, 1.25, 3.45], t: [6.5, 1.65, 1.9] },
 		tela_p: { p: [1.7, 1.2, 3.45], t: [6.5, 1.55, 2.0] },
-		corredor2: { p: [9.2, 1.6, 5.7], t: [9.2, 1.3, 12] }
+		corredor2: { p: [9.2, 1.6, 5.7], t: [9.2, 1.3, 12] },
+		fachada: { p: [4.85, 1.6, 25.5], t: [4.85, 1.45, 14.4] },
+		fachada_p: { p: [4.85, 1.65, 31], t: [4.85, 1.6, 14.4] },
+		calcada: { p: [10.6, 1.6, 15.2], t: [3.0, 1.2, 14.2] }
 	});
 	let fly = null;
 	function go(name, cutOverride) {
 		const v = (camera.aspect < 0.9 && VIEWS[name + '_p']) || VIEWS[name]; if (!v) return;
-		if (name.startsWith('corredor') && !houseG.visible) { houseG.visible = true; ui.onHouse && ui.onHouse(true); }
+		if ((name.startsWith('corredor') || name === 'fachada' || name === 'calcada') && !houseG.visible) { houseG.visible = true; setSun({}); ui.onHouse && ui.onHouse(true); }
 		if (rtOn) setRT(false);
 		setCut(cutOverride ?? (name === 'planta' || name === 'maquete'));
 		fly = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: new THREE.Vector3(...v.p), q1: new THREE.Vector3(...v.t) };
@@ -645,7 +711,7 @@ export function start(el, ui) {
 	const HOTS = [
 		['bancada', 'Bancada', [0.3, 1.25, 1.4]], ['churrasqueira', 'Churrasqueira', [0.4, 2.0, 3.25]], ['mesa', 'Mesa', [3.25, 1.05, 2.15]],
 		['poltronas', 'Poltronas', [4.4, 1.0, 0.45]], ['tela', 'Tela / projetor', [6.4, 2.45, 2.2]], ['lavabo', 'Lavabo', [7.3, 2.0, 0.8]], ['deposito', 'Depósito', [8.85, 2.0, 0.8]],
-		['lavanderia', 'Lavanderia', [7.8, 2.0, 2.7]], ['quintal', 'Quintal', [5.0, 1.2, 5.0]], ['portao', 'Portão', [0.05, 2.4, 5.25]], ['corredor', 'Corredor 1 m', [0.5, 1.6, 7.2]], ['corredor2', 'Corredor 1 m', [9.2, 1.6, 7.2]], ['telhado', 'Telhado', [4.8, 4.0, 2.0]]
+		['lavanderia', 'Lavanderia', [7.8, 2.0, 2.7]], ['quintal', 'Quintal', [5.0, 1.2, 5.0]], ['portao', 'Portão', [0.05, 2.4, 5.25]], ['corredor', 'Corredor 1 m', [0.5, 1.6, 7.2]], ['corredor2', 'Corredor 1 m', [9.2, 1.6, 7.2]], ['fachada', 'Fachada', [4.85, 3.3, 14.6]], ['telhado', 'Telhado', [4.8, 4.0, 2.0]]
 	];
 	const hotLayer = document.createElement('div'); hotLayer.className = 'hots'; el.appendChild(hotLayer);
 	hotLayer.innerHTML = HOTS.map(([k, n]) => `<button class="hot" data-k="${k}">${n}</button>`).join('');
@@ -659,7 +725,8 @@ export function start(el, ui) {
 		const w = el.clientWidth, h = el.clientHeight;
 		HOTS.forEach(([k, , pos], i) => {
 			hv.set(...pos).project(camera);
-			const vis = !(k.startsWith('corredor') && !houseG.visible) && hv.z < 1 && Math.abs(hv.x) < 1.05 && Math.abs(hv.y) < 1.05 && camera.position.distanceTo(new THREE.Vector3(...pos)) > 0.9;
+			const street = houseG.visible && camera.position.z > PATIO + HD + 0.3;
+			const vis = !(street && k !== 'fachada') && !((k.startsWith('corredor') || k === 'fachada') && !houseG.visible) && hv.z < 1 && Math.abs(hv.x) < 1.05 && Math.abs(hv.y) < 1.05 && camera.position.distanceTo(new THREE.Vector3(...pos)) > 0.9;
 			const b = hotEls[i]; b.style.display = vis ? '' : 'none';
 			if (vis) b.style.transform = `translate(${(hv.x * 0.5 + 0.5) * w}px,${(-hv.y * 0.5 + 0.5) * h}px) translate(-50%,-50%)`;
 		});
@@ -1039,5 +1106,5 @@ export function start(el, ui) {
 		requestAnimationFrame(loop);
 	}
 	setSun(); go('mesa'); resize(); loop();
-	return { setEdit, clearEdits: () => { localStorage.removeItem(EK); localStorage.removeItem(AK); for (const r of added) if (r.file) IDB.del(r.file); setTimeout(() => location.reload(), 150); }, addItem, catalog: Object.entries(CAT).map(([k, v]) => ({ key: k, name: v.n, hang: !!v.hang })), setGate: on => { gateSt.want = on ? 1 : 0; need = true; }, setHouse: v => { houseG.visible = v; shadowDirty = true; if (pt && rtOn && pt.scene) setRT(false); need = true; }, setProjector: on => { proj.want = on ? 1 : 0; if (rtOn) setRT(false); need = true; }, go, key: (k, on) => { keys[k] = on; }, setWalk, setHots: v => { showHots = v; need = true; }, setSun, solar, SITE, setRT, setFinish, setCut, get cut() { return cut; }, snapshot: () => renderer.domElement.toDataURL('image/jpeg', 0.92) };
+	return { setEdit, clearEdits: () => { localStorage.removeItem(EK); localStorage.removeItem(AK); for (const r of added) if (r.file) IDB.del(r.file); setTimeout(() => location.reload(), 150); }, addItem, catalog: Object.entries(CAT).map(([k, v]) => ({ key: k, name: v.n, hang: !!v.hang })), setGate: on => { gateSt.want = on ? 1 : 0; need = true; }, setHouse: v => { houseG.visible = v; setSun({}); shadowDirty = true; if (pt && rtOn && pt.scene) setRT(false); need = true; }, setProjector: on => { proj.want = on ? 1 : 0; if (rtOn) setRT(false); need = true; }, go, key: (k, on) => { keys[k] = on; }, setWalk, setHots: v => { showHots = v; need = true; }, setSun, solar, SITE, setRT, setFinish, setCut, get cut() { return cut; }, snapshot: () => renderer.domElement.toDataURL('image/jpeg', 0.92) };
 }
