@@ -637,7 +637,9 @@ export function start(el, ui) {
 	function snake(x, z) { pot(x, z, 0.2, 0.4); for (let i = 0; i < 9; i++) { const l = bentLeaf(0.07, 0.6 + (i % 3) * 0.15, M.leafB, 0.05, 0.3); l.position.set(x + Math.cos(i * 2.4) * 0.07, 0.38, z + Math.sin(i * 2.4) * 0.07); l.rotation.set(Math.sin(i) * 0.15, i * 2.4, Math.cos(i) * 0.15); root.add(l); } }
 
 	// ---------- pendente de fibra sobre a mesa
-	const addLights = [];
+	const addLights = [], addGlows = [];
+	const TEMP = { quente: 0xffb46b, neutra: 0xfff0dd, fria: 0xd6e4ff };   // 2700 K, 4000 K, 6000 K
+	let houseTemp = 'quente'; try { houseTemp = localStorage.getItem('maquete-temp') || 'quente'; } catch (e) {}
 	const pend = new THREE.Group(); root.add(pend); cutaway.push(pend);
 	const shade = new THREE.Mesh(new THREE.SphereGeometry(0.25, 40, 24), M.lamp); shade.position.set(tx, 1.75, tz); shade.castShadow = true; pend.add(shade);
 	M.lamp.map = T_.rattan.clone(); M.lamp.map.repeat.set(6, 3); M.lamp.map.wrapS = M.lamp.map.wrapT = THREE.RepeatWrapping;
@@ -720,7 +722,7 @@ export function start(el, ui) {
 		scene.environmentIntensity = env * (rtOn ? 1.6 : 1); scene.backgroundIntensity = 1;
 		const on = sunState.lights === 'on' || (sunState.lights === 'auto' && deg < 6);
 		const led = on ? (deg < 0 ? 6 : 2.5) : 0;
-		M.led.emissiveIntensity = led; M.bulb.emissiveIntensity = led * 1.5; pLight.intensity = led * 1.2; for (const l of addLights) l.intensity = led * (l.distance < 5 ? 0.6 : 1.2);
+		M.led.emissiveIntensity = led; M.bulb.emissiveIntensity = led * 1.5; pLight.intensity = led * 1.2; for (const l of addLights) l.intensity = led * (l.userData.k ?? (l.distance < 5 ? 0.6 : 1.2)) * (l.userData.pow || 1); for (const m of addGlows) m.emissiveIntensity = led * 1.5;
 		for (const l of roomLights) l.intensity = on ? 4 : 2;
 		renderer.toneMappingExposure = (deg < 0 ? 1.25 : 1.15) * (rtOn ? 1.7 : 1);
 		if (pt && rtOn && pt.scene) { pt.updateEnvironment(); pt.updateLights(); pt.updateMaterials(); }
@@ -874,6 +876,7 @@ export function start(el, ui) {
 		_v.copy(h.p).sub(c).applyAxisAngle(THREE.Object3D.DEFAULT_UP, ry).multiplyScalar(s);
 		o.position.copy(c).add(_v); o.position.x += e.dx || 0; o.position.y += e.dy || 0; o.position.z += e.dz || 0;
 		o.rotation.y = h.r + ry; o.scale.setScalar(h.s * s);
+		if (o.userData.hasLight && o.userData.addId != null) { setTempOn(o, e.temp || o.userData.baseTemp); setPowOn(o, e.pow || 1); }
 		o.traverse(m => {
 			if (!m.isMesh || m.userData.keepColor) return;
 			if (e.color) { if (!m.userData.origMat) { m.userData.origMat = m.material; m.material = m.material.clone(); } m.material.color.set(e.color); if (m.material.map && !m.userData.keepMap) m.material.map = null; m.material.needsUpdate = true; }
@@ -953,6 +956,72 @@ export function start(el, ui) {
 		banqueta: { n: 'Banqueta alta', b() { const g = new THREE.Group(); cyl(0.19, 0.19, 0.04, M.chairWood, 0, 0.75, 0, 32, g); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, l = cyl(0.012, 0.012, 0.76, M.black, Math.cos(a) * 0.14, 0.37, Math.sin(a) * 0.14, 8, g); l.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12); } const r = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.008, 6, 32), M.black); r.rotation.x = Math.PI / 2; r.position.y = 0.28; g.add(r); return g; } }
 	};
 
+	// ---- luzes que dá para colocar clicando no teto, na parede ou no chão (funcionam com o botão Luzes)
+	// origem: teto = superfície do teto (peça cresce para baixo); parede = face da parede (peça cresce para +z); chão = piso (para cima)
+	const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+	function glow(t) { const m = std({ color: 0xffffff, emissive: TEMP[t || 'quente'], emissiveIntensity: 0 }); m.userData.glow = true; addGlows.push(m); return m; }
+	function mkSpot(g, pos, dir, angle, k, dist = 7) {
+		const l = new THREE.SpotLight(TEMP.quente, 0, dist, angle, 0.55, 2); l.position.copy(pos); l.target.position.copy(pos).add(dir);
+		g.add(l, l.target); l.userData.k = k; addLights.push(l); return l;
+	}
+	function mkPoint(g, pos, k, dist = 6) { const l = new THREE.PointLight(TEMP.quente, 0, dist, 2); l.position.copy(pos); l.userData.k = k; g.add(l); addLights.push(l); return l; }
+	const lensM = (m) => { m.castShadow = false; m.userData.keepColor = true; return m; };
+	const LCAT = {
+		spot: { n: 'Spot embutido', where: 'teto', b() { const g = new THREE.Group(); cyl(0.05, 0.05, 0.01, M.white, 0, -0.005, 0, 24, g); lensM(cyl(0.032, 0.032, 0.004, glow(), 0, -0.012, 0, 20, g)); mkSpot(g, V3(0, -0.03, 0), V3(0, -1, 0), 0.5, 4); return g; } },
+		spot_dir: { n: 'Spot direcionável preto', where: 'teto', b() { const g = new THREE.Group(); cyl(0.012, 0.012, 0.08, M.black, 0, -0.04, 0, 8, g); const c = cyl(0.04, 0.04, 0.12, M.black, 0, -0.11, 0.02, 20, g); c.rotation.x = 0.45; lensM(cyl(0.03, 0.03, 0.004, glow(), 0, -0.16, 0.045, 16, g)).rotation.x = 0.45; mkSpot(g, V3(0, -0.17, 0.05), V3(0, -1, 0.5), 0.4, 5); return g; } },
+		plafon: { n: 'Plafon LED redondo', where: 'teto', b() { const g = new THREE.Group(); cyl(0.16, 0.16, 0.03, M.white, 0, -0.015, 0, 40, g); lensM(cyl(0.14, 0.14, 0.004, glow(), 0, -0.032, 0, 40, g)); mkPoint(g, V3(0, -0.12, 0), 1.6, 6); return g; } },
+		trilho: { n: 'Trilho com 3 spots', where: 'teto', b() { const g = new THREE.Group(); box(-0.6, 0.6, -0.035, 0, -0.02, 0.02, M.black, 1, g); for (const x of [-0.4, 0, 0.4]) { const c = cyl(0.035, 0.035, 0.11, M.black, x, -0.1, 0.02, 16, g); c.rotation.x = 0.35; lensM(cyl(0.027, 0.027, 0.004, glow(), x, -0.15, 0.04, 16, g)).rotation.x = 0.35; } mkSpot(g, V3(0, -0.16, 0.05), V3(0, -1, 0.35), 0.85, 7); return g; } },
+		pend_cone: { n: 'Pendente cone preto', where: 'teto', b: () => CAT.pend_cone.b() },
+		pend_dome: { n: 'Pendente cúpula dourada', where: 'teto', b: () => CAT.pend_dome.b() },
+		pend_trio: { n: 'Trio de globos de vidro', where: 'teto', b: () => CAT.pend_trio.b() },
+		lustre: { n: 'Lustre de cristal', where: 'teto', b: () => CAT.lustre.b() },
+		arandela_ud: { n: 'Arandela cilíndrica (luz para cima e para baixo)', where: 'parede', b() { const g = new THREE.Group(); box(-0.03, 0.03, -0.03, 0.03, 0, 0.04, M.black, 1, g); cyl(0.045, 0.045, 0.22, M.black, 0, 0, 0.09, 24, g); lensM(cyl(0.035, 0.035, 0.004, glow(), 0, 0.111, 0.09, 16, g)); lensM(cyl(0.035, 0.035, 0.004, glow(), 0, -0.111, 0.09, 16, g)); mkSpot(g, V3(0, 0.12, 0.09), V3(0, 1, 0.08), 0.32, 2.5, 4); mkSpot(g, V3(0, -0.12, 0.09), V3(0, -1, 0.08), 0.32, 2.5, 4); return g; } },
+		arandela: { n: 'Arandela preta (luz para baixo)', where: 'parede', b() { const g = new THREE.Group(); box(-0.06, 0.06, -0.1, 0.1, 0, 0.1, M.black, 1, g); lensM(box(-0.045, 0.045, -0.102, -0.1, 0.01, 0.09, glow(), 1, g)); mkSpot(g, V3(0, -0.11, 0.05), V3(0, -1, 0.2), 0.6, 2.5, 4); return g; } },
+		refletor: { n: 'Refletor LED de parede', where: 'parede', b() { const g = new THREE.Group(); box(-0.02, 0.02, -0.02, 0.02, 0, 0.1, M.black, 1, g); const h = new THREE.Group(); h.position.set(0, 0, 0.12); h.rotation.x = 0.55; g.add(h); box(-0.11, 0.11, -0.08, 0.08, -0.025, 0.025, M.black, 1, h); lensM(box(-0.095, 0.095, -0.065, 0.065, 0.025, 0.028, glow(), 1, h)); mkSpot(g, V3(0, -0.02, 0.16), V3(0, -0.55, 1), 0.75, 7, 14); return g; } },
+		balizador: { n: 'Balizador de parede (luz baixa)', where: 'parede', b() { const g = new THREE.Group(); box(-0.06, 0.06, -0.04, 0.04, 0, 0.012, M.black, 1, g); lensM(box(-0.045, 0.045, -0.03, -0.005, 0.012, 0.014, glow(), 1, g)); mkSpot(g, V3(0, -0.02, 0.03), V3(0, -0.45, 1), 0.9, 1, 3); return g; } },
+		fita: { n: 'Fita de LED linear 1,00 m', where: 'parede', b() { const g = new THREE.Group(); box(-0.5, 0.5, -0.012, 0.012, 0, 0.015, M.steel, 1, g); lensM(box(-0.49, 0.49, -0.008, 0.008, 0.015, 0.017, glow(), 1, g)); mkPoint(g, V3(0, 0, 0.12), 0.7, 3); return g; } },
+		espeto: { n: 'Espeto de jardim (ilumina planta ou parede)', where: 'chao', b() { const g = new THREE.Group(); cyl(0.008, 0.004, 0.2, M.black, 0, 0.1, 0, 6, g); const c = cyl(0.04, 0.035, 0.1, M.black, 0, 0.24, 0, 16, g); c.rotation.x = -0.35; lensM(cyl(0.03, 0.03, 0.004, glow(), 0, 0.29, -0.018, 16, g)).rotation.x = -0.35; mkSpot(g, V3(0, 0.3, -0.02), V3(0, 1, -0.35), 0.45, 3.5, 6); return g; } },
+		poste: { n: 'Poste baixo de jardim 0,60 m', where: 'chao', b() { const g = new THREE.Group(); cyl(0.03, 0.03, 0.55, M.black, 0, 0.275, 0, 12, g); lensM(cyl(0.05, 0.05, 0.06, glow(), 0, 0.58, 0, 20, g)); cyl(0.065, 0.065, 0.015, M.black, 0, 0.62, 0, 20, g); mkPoint(g, V3(0, 0.55, 0), 0.7, 4); return g; } }
+	};
+	// cor da luz: troca a cor das lâmpadas e do brilho de um item; força: multiplica a intensidade
+	function setTempOn(g, t) {
+		g.traverse(o => {
+			if (o.isLight) o.color.set(TEMP[t]);
+			else if (o.isMesh && o.material === M.bulb) { o.material = glow(t); o.userData.keepColor = true; }
+			else if (o.isMesh && o.material.userData && o.material.userData.glow) { o.material.emissive.set(TEMP[t]); o.userData.keepColor = true; }
+		});
+	}
+	const setPowOn = (g, p) => g.traverse(o => { if (o.isLight) o.userData.pow = p; });
+	function setHouseTemp(t) {
+		houseTemp = t; try { localStorage.setItem('maquete-temp', t); } catch (e) {}
+		M.led.emissive.set(TEMP[t]); M.bulb.emissive.set(TEMP[t]); pLight.color.set(TEMP[t]); for (const l of roomLights) l.color.set(TEMP[t]);
+		if (pt && rtOn && pt.scene) { pt.updateLights(); pt.updateMaterials(); }
+		need = true;
+	}
+
+	// modo "colocar luz": cada clique no teto/parede/chão coloca uma luz, até clicar em Terminar ou apertar Esc
+	let placing = null;
+	const WHERE = { teto: 'Clique no teto (por baixo) onde quer a luz.', parede: 'Clique na parede onde quer a luz.', chao: 'Clique no chão ou no jardim onde quer a luz.' };
+	function placeLight(key, temp) {
+		placing = key && LCAT[key] ? { key, temp: temp || houseTemp } : null;
+		if (placing) { if (walk) setWalk(false); if (editOn) setEdit(false); if (rtOn) setRT(false); }
+		renderer.domElement.style.cursor = placing ? 'crosshair' : '';
+		ui.onPlacing && ui.onPlacing(placing ? LCAT[key].n + ': ' + WHERE[LCAT[key].where] + ' Pode colocar várias.' : null);
+	}
+	addEventListener('keydown', e => { if (placing && e.key === 'Escape') placeLight(null); });
+	async function placeAt(e) {
+		rayAt(e);
+		const hit = ray.intersectObjects(root.children, true).find(h => { let o = h.object; while (o) { if (!o.visible) return false; o = o.parent; } return !h.object.isLine && !(h.object.material && h.object.material.transparent && h.object.material.opacity < 0.3); });
+		if (!hit || !hit.face) return;
+		const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize(), where = LCAT[placing.key].where;
+		const bad = where === 'teto' ? n.y > -0.5 : where === 'parede' ? Math.abs(n.y) > 0.5 : n.y < 0.5;
+		if (bad) { ui.onPlacing && ui.onPlacing('Esse lugar não serve: ' + WHERE[where], true); return; }
+		const p = hit.point.clone().addScaledVector(n, 0.003);
+		const at = { x: +p.x.toFixed(3), y: +p.y.toFixed(3), z: +p.z.toFixed(3), r: where === 'parede' ? Math.atan2(n.x, n.z) : 0 };
+		await addItem({ type: 'light', key: placing.key, temp: placing.temp, at });
+		ui.onPlacing && ui.onPlacing(LCAT[placing.key].n + ' colocada. Clique em outro lugar para mais uma, ou em Terminar.');
+	}
+
 	// ---- itens a partir de arquivo: foto (recorte com fundo branco removido) ou modelo 3D .glb
 	const IDB = (() => { let dbp = null; const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('maquete-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
 		return { put: (k, v) => db().then(d => new Promise((res, rej) => { const t = d.transaction('f', 'readwrite'); t.objectStore('f').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); })),
@@ -1001,7 +1070,8 @@ export function start(el, ui) {
 	}
 	const billboards = [];
 	async function spawn(rec) {
-		const g = rec.type === 'cat' ? CAT[rec.key].b() : await buildFile(rec);
+		const g = rec.type === 'cat' ? CAT[rec.key].b() : rec.type === 'light' ? LCAT[rec.key].b() : await buildFile(rec);
+		{ let hl = false; g.traverse(o => { if (o.isLight) hl = true; }); g.userData.hasLight = hl; g.userData.baseTemp = rec.temp || 'quente'; }
 		g.position.set(rec.x, rec.y, rec.z); g.rotation.y = rec.r || 0;
 		g.userData.addId = rec.id; g.userData.home = { p: g.position.clone(), r: g.rotation.y, s: 1 };
 		addG.add(g); applyEdit(g);
@@ -1022,13 +1092,13 @@ export function start(el, ui) {
 	let nextId = added.reduce((m, a) => Math.max(m, a.id), 0) + 1;
 	async function addItem(spec) {
 		snap();
-		const hang = spec.type === 'cat' ? !!CAT[spec.key].hang : !!spec.hang;
-		const rec = { id: nextId++, type: spec.type, key: spec.key, size: spec.size, hang, bg: spec.bg, replacePend: !!spec.replacePend, name: spec.name || (spec.type === 'cat' ? CAT[spec.key].n : spec.type === 'glb' ? 'Modelo 3D' : 'Foto'), ...placeFor(hang, spec.replacePend, spec.type === 'cat' ? CAT[spec.key].y || 0 : 0), r: 0, e: {} };
+		const hang = spec.type === 'cat' ? !!CAT[spec.key].hang : spec.type === 'light' ? LCAT[spec.key].where === 'teto' : !!spec.hang;
+		const rec = { id: nextId++, type: spec.type, key: spec.key, size: spec.size, hang, bg: spec.bg, replacePend: !!spec.replacePend, name: spec.name || (spec.type === 'cat' ? CAT[spec.key].n : spec.type === 'light' ? LCAT[spec.key].n : spec.type === 'glb' ? 'Modelo 3D' : 'Foto'), temp: spec.temp, ...(spec.at || placeFor(hang, spec.replacePend, spec.type === 'cat' ? CAT[spec.key].y || 0 : 0)), r: spec.at ? spec.at.r : 0, e: {} };
 		if (spec.blob) { rec.file = 'f' + rec.id + '-' + Date.now(); await IDB.put(rec.file, spec.blob); }
 		const g = await spawn(rec);
 		added.push(rec); saveAdded();
-		if (!editOn) setEdit(true);
-		select(g); ui.onEdits && ui.onEdits(countEdits());
+		if (spec.type !== 'light') { if (!editOn) setEdit(true); select(g); }
+		ui.onEdits && ui.onEdits(countEdits());
 		return rec.id;
 	}
 	const countEdits = () => Object.keys(edits).length + added.length;
@@ -1059,11 +1129,11 @@ export function start(el, ui) {
 	// ---- barra de edição
 	const bar = document.createElement('div'); bar.className = 'editbar'; bar.hidden = true; el.appendChild(bar);
 	const SW = [['#eef0ee', 'Branco gelo'], ['#e5d8c4', 'Bala de coco'], ['#d9c7a6', 'Areia'], ['#cfcac0', 'Fendi'], ['#b9b6b0', 'Cinza'], ['#5a5a5a', 'Grafite'], ['#1f1f1f', 'Preto'], ['#9aa88a', 'Verde sálvia'], ['#b36a4a', 'Terracota'], ['#2f5d6b', 'Azul petróleo'], ['#8a6a4a', 'Madeira'], ['#d9a441', 'Mostarda']];
-	bar.innerHTML = `<div class="eb-h"><button data-h="undo" disabled>↶ Desfazer</button><button data-h="redo" disabled>↷ Refazer</button></div><p class="eb-t">Clique num item da maquete, ou use Adicionar</p><div class="eb-r" hidden><button data-a="del">Remover</button><button data-a="ry">Girar 15°</button><button data-a="ry90">90°</button><button data-a="up">Subir</button><button data-a="dn">Descer</button><button data-a="big">Maior</button><button data-a="small">Menor</button><button data-a="mx-">◀</button><button data-a="mz-">▲</button><button data-a="mz">▼</button><button data-a="mx">▶</button><span class="eb-sw">${SW.map(([c, n]) => `<button data-c="${c}" style="background:${c}" title="${n}" aria-label="Cor ${n}"></button>`).join('')}<label class="eb-pick" title="Escolher qualquer cor">Outra cor<input type="color" value="#d9c7a6"></label></span><button data-a="reset">Voltar ao original</button></div>`;
-	const ebT = bar.querySelector('.eb-t'), ebR = bar.querySelector('.eb-r');
+	bar.innerHTML = `<div class="eb-h"><button data-h="undo" disabled>↶ Desfazer</button><button data-h="redo" disabled>↷ Refazer</button></div><p class="eb-t">Clique num item da maquete, ou use Adicionar</p><div class="eb-r" hidden><button data-a="del">Remover</button><button data-a="ry">Girar 15°</button><button data-a="ry90">90°</button><button data-a="up">Subir</button><button data-a="dn">Descer</button><button data-a="big">Maior</button><button data-a="small">Menor</button><button data-a="mx-">◀</button><button data-a="mz-">▲</button><button data-a="mz">▼</button><button data-a="mx">▶</button><span class="eb-sw">${SW.map(([c, n]) => `<button data-c="${c}" style="background:${c}" title="${n}" aria-label="Cor ${n}"></button>`).join('')}<label class="eb-pick" title="Escolher qualquer cor">Outra cor<input type="color" value="#d9c7a6"></label></span><button data-a="reset">Voltar ao original</button><span class="eb-l" hidden>Luz: <button data-a="tq">Quente</button><button data-a="tn">Neutra</button><button data-a="tf">Fria</button><button data-a="pw+">Mais forte</button><button data-a="pw-">Mais fraca</button></span></div>`;
+	const ebT = bar.querySelector('.eb-t'), ebR = bar.querySelector('.eb-r'), ebL = bar.querySelector('.eb-l');
 	{ const prev = ui.onHist; ui.onHist = (h, r) => { bar.querySelector('[data-h=undo]').disabled = !h; bar.querySelector('[data-h=redo]').disabled = !r; prev && prev(h, r); }; }
 	function select(o) {
-		sel = o; ebR.hidden = !o;
+		sel = o; ebR.hidden = !o; ebL.hidden = !(o && o.userData.hasLight && o.userData.addId != null);
 		if (o) { selBox.setFromObject(o); selBox.visible = true; ebT.textContent = (o.userData.addId != null ? (added.find(a => a.id === o.userData.addId) || {}).name + ': ' : o.userData.name ? o.userData.name + ': ' : 'Item selecionado: ') + 'arraste para mover, ou use os botões'; }
 		else { selBox.visible = false; ebT.textContent = 'Clique num item da maquete, ou use Adicionar'; }
 		need = true;
@@ -1090,6 +1160,8 @@ export function start(el, ui) {
 			}
 			e.del = true;
 		}
+		else if (a === 'tq' || a === 'tn' || a === 'tf') e.temp = { tq: 'quente', tn: 'neutra', tf: 'fria' }[a];
+		else if (a === 'pw+' || a === 'pw-') e.pow = r2(Math.min(4, Math.max(0.25, (e.pow || 1) * (a === 'pw+' ? 1.4 : 1 / 1.4))));
 		else if (a === 'ry') e.ry = ((e.ry || 0) + Math.PI / 12) % (Math.PI * 2);
 		else if (a === 'ry90') e.ry = ((e.ry || 0) + Math.PI / 2) % (Math.PI * 2);
 		else if (a === 'up' || a === 'dn') e.dy = r2((e.dy || 0) + (a === 'up' ? 0.05 : -0.05));
@@ -1097,7 +1169,7 @@ export function start(el, ui) {
 		else if (a === 'mx' || a === 'mx-') e.dx = r2((e.dx || 0) + (a === 'mx' ? 0.1 : -0.1));
 		else if (a === 'mz' || a === 'mz-') e.dz = r2((e.dz || 0) + (a === 'mz' ? 0.1 : -0.1));
 		else if (a === 'reset') { if (sel.userData.addId != null) { const rec = added.find(x => x.id === sel.userData.addId); rec.e = {}; } else delete edits[sel.userData.eid]; }
-		applyEdit(sel); saveEdits(); saveAdded(); shadowDirty = true;
+		applyEdit(sel); saveEdits(); saveAdded(); shadowDirty = true; if (e.temp || e.pow) setSun({});
 		if (e.del) select(null); else select(sel);
 		ui.onEdits && ui.onEdits(countEdits());
 	});
@@ -1136,6 +1208,7 @@ export function start(el, ui) {
 
 	renderer.domElement.addEventListener('pointerup', e => {
 		if (!down || walk || rtOn) return;
+		if (placing) { const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null; if (moved <= 5) placeAt(e); return; }
 		if (editOn) {
 			const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null;
 			if (moved > 5) return;
@@ -1240,5 +1313,6 @@ export function start(el, ui) {
 		requestAnimationFrame(loop);
 	}
 	setSun(); go('mesa'); resize(); loop();
-	return { setEdit, clearEdits: resetAll, undo, redo: redoF, addItem, catalog: Object.entries(CAT).map(([k, v]) => ({ key: k, name: v.n, hang: !!v.hang })), setGate: on => { gateSt.want = on ? 1 : 0; need = true; }, setHouse: v => { houseG.visible = v; setSun({}); shadowDirty = true; if (pt && rtOn && pt.scene) setRT(false); need = true; }, setProjector: on => { proj.want = on ? 1 : 0; if (rtOn) setRT(false); need = true; }, go, key: (k, on) => { keys[k] = on; }, setWalk, setHots: v => { showHots = v; need = true; }, setSun, solar, SITE, setRT, setFinish, setCut, get cut() { return cut; }, snapshot: () => renderer.domElement.toDataURL('image/jpeg', 0.92) };
+	if (houseTemp !== 'quente') setHouseTemp(houseTemp);
+	return { placeLight, lightCatalog: Object.entries(LCAT).map(([k, v]) => ({ key: k, name: v.n, where: v.where })), setHouseTemp, houseTemp: () => houseTemp, setEdit, clearEdits: resetAll, undo, redo: redoF, addItem, catalog: Object.entries(CAT).map(([k, v]) => ({ key: k, name: v.n, hang: !!v.hang })), setGate: on => { gateSt.want = on ? 1 : 0; need = true; }, setHouse: v => { houseG.visible = v; setSun({}); shadowDirty = true; if (pt && rtOn && pt.scene) setRT(false); need = true; }, setProjector: on => { proj.want = on ? 1 : 0; if (rtOn) setRT(false); need = true; }, go, key: (k, on) => { keys[k] = on; }, setWalk, setHots: v => { showHots = v; need = true; }, setSun, solar, SITE, setRT, setFinish, setCut, get cut() { return cut; }, snapshot: () => renderer.domElement.toDataURL('image/jpeg', 0.92) };
 }

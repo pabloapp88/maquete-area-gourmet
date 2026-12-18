@@ -137,6 +137,8 @@ dialog button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid 
 #rthint{font-size:12px}
 .qbar{display:none}.qbar[hidden]{display:none}
 }
+.placebar{position:absolute;left:50%;top:58px;transform:translateX(-50%);z-index:5;display:flex;gap:10px;align-items:center;max-width:calc(100% - 20px);padding:8px 8px 8px 14px;border-radius:999px;background:#141414ee;color:#fff;font-size:14px}.placebar[hidden]{display:none}.placebar.warn{background:#8a2d1fee}.placebar button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--acc);color:#fff}
+.eb-l{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}.eb-l[hidden]{display:none}.eb-l button{min-height:40px;padding:0 12px;border-radius:6px;border:1px solid #fff4;background:#3a3020;color:#fff;font-size:14px}
 .eb-h{float:right;display:flex;gap:6px;margin:-2px 0 0 8px}.eb-h button{min-height:34px;padding:0 10px;border-radius:6px;border:1px solid #fff4;background:#2a2a2a;color:#fff;font-size:13px}.eb-h button:disabled,.seg button:disabled{opacity:.4}
 .eb-pick{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:6px;border:1px solid #fff4;background:#2a2a2a;color:#fff;font-size:13px;cursor:pointer}
 .eb-pick input{width:28px;height:24px;border:0;padding:0;background:none}
@@ -180,7 +182,7 @@ input[type=range]{accent-color:var(--acc)}
 <div class="top"><div><h1>Maquete 3D da área gourmet</h1>
 <p>Nas medidas do projeto. Clique nos atalhos para ir a cada parte. Um clique num ponto faz a maquete girar em volta dele; arraste para girar, role para aproximar na direção do mouse, duplo clique para chegar perto. Andar circula como se estivesse lá.</p></div></div>
 <div class="m3d">
-<div class="stage" id="stage"><div class="load" id="load">Carregando a maquete…</div><div class="hud" id="hud" hidden></div><div class="tools"><button id="edit" aria-pressed="false">Editar</button><button id="walk" aria-pressed="false">Andar</button><button id="hots" aria-pressed="true">Atalhos</button><button id="addb">+ Adicionar</button></div><div class="pad" id="pad" hidden><span></span><button data-key="w" aria-label="Andar para frente">▲</button><span></span><button data-key="a" aria-label="Andar para a esquerda">◀</button><button data-key="s" aria-label="Andar para trás">▼</button><button data-key="d" aria-label="Andar para a direita">▶</button></div><div class="qbar" id="qbar"><button data-q="add">+ Item</button><button data-q="views">Vistas</button><button data-q="hour">Hora <small id="qh">09:00</small></button><button data-q="lights">Luzes <small id="ql">auto</small></button><button data-q="proj" aria-pressed="false">Projetor</button><button data-q="house" aria-pressed="false">Casa</button><button data-q="gate" aria-pressed="false">Portão</button><button data-q="render">Render</button></div><div class="sheet" id="sheet" hidden></div><p class="walkhint" id="whint" hidden>Arraste para olhar · W A S D ou setas para andar · duplo clique para ir até o ponto</p></div>
+<div class="stage" id="stage"><div class="load" id="load">Carregando a maquete…</div><div class="hud" id="hud" hidden></div><div class="tools"><button id="edit" aria-pressed="false">Editar</button><button id="walk" aria-pressed="false">Andar</button><button id="hots" aria-pressed="true">Atalhos</button><button id="addb">+ Adicionar</button><button id="lightb">+ Luz</button></div><div class="placebar" id="placebar" hidden><span id="placemsg"></span><button id="placeend">Terminar</button></div><div class="pad" id="pad" hidden><span></span><button data-key="w" aria-label="Andar para frente">▲</button><span></span><button data-key="a" aria-label="Andar para a esquerda">◀</button><button data-key="s" aria-label="Andar para trás">▼</button><button data-key="d" aria-label="Andar para a direita">▶</button></div><div class="qbar" id="qbar"><button data-q="add">+ Item</button><button data-q="light">+ Luz</button><button data-q="views">Vistas</button><button data-q="hour">Hora <small id="qh">09:00</small></button><button data-q="lights">Luzes <small id="ql">auto</small></button><button data-q="proj" aria-pressed="false">Projetor</button><button data-q="house" aria-pressed="false">Casa</button><button data-q="gate" aria-pressed="false">Portão</button><button data-q="render">Render</button></div><div class="sheet" id="sheet" hidden></div><p class="walkhint" id="whint" hidden>Arraste para olhar · W A S D ou setas para andar · duplo clique para ir até o ponto</p></div>
 <div class="panel">
 <div class="ptitle"><h2>Maquete 3D · área gourmet</h2><p class="hint">Arraste para girar, role para aproximar, clique num ponto para girar em volta dele. Duplo clique leva até o ponto.</p></div>
 <button class="rt" id="rt" aria-pressed="false">Renderizar esta vista</button>
@@ -189,6 +191,7 @@ input[type=range]{accent-color:var(--acc)}
 <div><h3>Projetor e tela retrátil</h3><div class="seg" id="pj"></div></div>
 <div><h3>Portão</h3><div class="seg" id="gt"></div></div>
 <div><h3>Casa principal</h3><div class="seg" id="hs"></div></div>
+<div><h3>Iluminação</h3><div class="seg" id="ht"></div><div class="seg" style="margin-top:6px"><button id="plight">+ Colocar luz (teto, parede ou jardim)</button></div><p class="hint">A cor vale para as luzes da casa e para as novas. Cada luz colocada pode mudar de cor e força no Editar.</p></div>
 <div><h3>Editar a maquete</h3><div class="seg"><button id="pedit">Editar itens e cores</button><button id="padd">+ Adicionar item</button></div><div class="seg" style="margin-top:6px"><button id="pundo" disabled>↶ Desfazer</button><button id="predo" disabled>↷ Refazer</button><button id="pall">Voltar tudo como era</button></div><p class="hint">No Editar, clique numa parede, janela, pergolado ou móvel para remover, arrastar, girar ou pintar. Errou? Desfazer (Ctrl+Z) volta um passo; Voltar tudo como era restaura a maquete original, e também dá para desfazer.</p></div></div>
 <div><h3>Vista</h3><div class="seg" id="v3"></div></div>
 <div><h3>Sol</h3>
@@ -297,6 +300,7 @@ const sheets=[
  ['img/marm-2.jpg','Marmoraria · bancada gourmet'],['img/marc-3.jpg','Marcenaria · prateleiras e armário'],['img/marc-4.jpg','Marcenaria · armário 2,01 m'],['img/marm-3.jpg','Marmoraria · lavabo e lavanderia (bege bahia)']
 ];
 const log=[
+ ['18/12/2026','Versão 20','Botão + Luz: escolha a cor (quente 2700 K, neutra 4000 K ou fria 6000 K) e o tipo, e clique no lugar da maquete. No teto: spot embutido, spot direcionável, plafon, trilho com 3 spots, pendentes e lustre. Na parede: arandela para cima e para baixo, arandela preta, refletor LED, balizador e fita de LED. No jardim: espeto e poste baixo. As luzes funcionam de verdade (acendem com o botão Luzes, iluminam e aparecem no render). No Editar, cada luz colocada muda de cor e fica mais forte ou mais fraca; no painel, a cor das luzes da casa também pode ser trocada.'],
  ['18/12/2026','Versão 19','Desfazer e Refazer (também Ctrl+Z e Ctrl+Y) na barra do Editar e no painel, guardando até 60 passos: remover, mover, arrastar, girar, cor, tamanho e itens adicionados. Voltar ao original de um item e Voltar tudo como era agora acontecem na hora, sem recarregar, e também podem ser desfeitos.'],
  ['18/12/2026','Versão 18','No computador, a maquete ocupa a tela inteira à esquerda e o painel de controles fica fixo à direita, sem margens sobrando: controles rápidos em duas colunas no topo, vistas em grade e o restante rolando dentro do painel.'],
  ['18/12/2026','Versão 17','Cerca viva da área da frente retirada. Pergolado, janela do quarto, arandelas, porta, janelas estreitas, grade do corredor e planta viraram peças únicas: no Editar, um clique remove, move, gira ou pinta. Paleta de 12 cores de parede (Branco gelo, Bala de coco, Areia, Fendi, Cinza, Grafite, Preto, Verde sálvia, Terracota, Azul petróleo, Madeira, Mostarda) e Outra cor livre. Catálogo com 5 janelas, porta pivotante, 3 pergolados e arandela, e botão Pesquisar imagens. No computador, a maquete e o painel ficam presos na tela, com Luzes, Projetor, Portão, Casa e Editar no topo; no celular a barra ganhou o botão Casa.'],
@@ -353,7 +357,7 @@ show();list();
 </script>
 <script type="module">
 {const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');hh();addEventListener('resize',hh)}
-import {start} from './maquete.js?v=19';
+import {start} from './maquete.js?v=20';
 const $=id=>document.getElementById(id);
 const y=new Date().getFullYear();
 const opts={v3:[['mesa','Mesa'],['bancada','Bancada'],['churrasqueira','Churrasqueira'],['lavabo','Lavabo'],['lavanderia','Lavanderia'],['deposito','Depósito'],['tela','Tela'],['portao','Portão'],['frente','Área da frente'],['garagem','Garagem'],['fachada','Fachada'],['calcada','Calçada'],['corredor','Corredores'],['quintal','Do quintal'],['maquete','Maquete'],['planta','Planta']],
@@ -375,6 +379,7 @@ try{
   onSun:s=>{$('sunr').textContent=s.up?`Sol a ${Math.round(s.el)}° de altura, vindo do ${s.card} (azimute ${Math.round(s.az)}°).`:'Sol abaixo do horizonte.'},
   onHouse:on=>{$('hs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==(on?'1':'0')))},
   onEdit:on=>$('edit').setAttribute('aria-pressed',on),
+  onPlacing:(msg,warn)=>{const b=$('placebar');b.hidden=!msg;if(msg){$('placemsg').textContent=msg;b.classList.toggle('warn',!!warn)}},
   onHist:(h,r)=>{$('pundo').disabled=!h;$('predo').disabled=!r},
   onEdits:n=>{const e=$('edn');if(!e)return;e.textContent=n?n+' item(ns) alterado(s) ou adicionado(s). As edições ficam salvas neste navegador.':'Nenhuma. Use Editar para remover, arrastar, subir, girar, mudar tamanho ou cor de um item, e + Adicionar para colocar lustres, rede, móveis, uma foto ou um modelo 3D.';$('edclr').hidden=!n},
   onWalk:on=>{$('walk').setAttribute('aria-pressed',on);$('whint').hidden=!on;$('pad').hidden=!on},
@@ -393,6 +398,7 @@ $('edclr').addEventListener('click',()=>m.clearEdits());
 $('pall').addEventListener('click',()=>m.clearEdits());
 $('pundo').addEventListener('click',()=>m.undo());
 $('predo').addEventListener('click',()=>m.redo());
+seg($('ht'),[['quente','Quente'],['neutra','Neutra'],['fria','Fria']],m.houseTemp(),k=>m.setHouseTemp(k));
 seg($('hs'),[['0','Oculta'],['1','Mostrar']],'0',k=>m.setHouse(k=='1'));
 seg($('lz'),opts.lz,'auto',k=>m.setSun({lights:k}));
 seg($('pj'),[['off','Desligado'],['on','Ligar projetor']],'off',k=>{m.setProjector(k=='on');if(k=='on')m.go('tela')});
@@ -414,7 +420,10 @@ rtBtn.addEventListener('click',()=>m.setRT(rtBtn.getAttribute('aria-pressed')!='
     if(sheet.dataset.k==k&&!sheet.hidden){close();return}
     sheet.dataset.k=k;sheet.hidden=false;
     const head=t=>`<h4>${t}<button data-x>Fechar</button></h4>`;
-    if(k=='add'){
+    if(k=='light'){
+      const t0=m.houseTemp(),gr={teto:'No teto',parede:'Na parede',chao:'No jardim e no chão'};
+      sheet.innerHTML=head('Colocar luz')+`<h5>Cor da luz</h5><div class="grid">${[['quente','Quente 2700 K'],['neutra','Neutra 4000 K'],['fria','Fria 6000 K']].map(([k,n])=>`<button data-lt="${k}" aria-pressed="${k==t0}">${n}</button>`).join('')}</div>`+Object.entries(gr).map(([w,n])=>`<h5>${n}</h5><div class="grid">`+m.lightCatalog.filter(c=>c.where==w).map(c=>`<button data-lk="${c.key}">${c.name}</button>`).join('')+'</div>').join('')+'<p>Escolha o tipo e depois clique no lugar da maquete. As luzes acendem junto com o botão Luzes; fica mais bonito à noite.</p>';
+    }else if(k=='add'){
       sheet.innerHTML=head('Adicionar item na maquete')+'<div class="grid">'+m.catalog.map(c=>`<button data-add="${c.key}">${c.name}</button>`).join('')+`</div>
 <label class="ck"><input type="checkbox" id="qrep"> Trocar o pendente da mesa por este (lustres e pendentes)</label>
 <h5>Item da internet ou do celular</h5>
@@ -434,6 +443,8 @@ rtBtn.addEventListener('click',()=>m.setRT(rtBtn.getAttribute('aria-pressed')!='
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-x')){close();return}
     if(b.dataset.v){press('v3',b.dataset.v);close();return}
+    if(b.dataset.lt){sheet.querySelectorAll('[data-lt]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+    if(b.dataset.lk){const tb=sheet.querySelector('[data-lt][aria-pressed=true]');if(cur('lz')!='on')press('lz','on');m.placeLight(b.dataset.lk,tb?tb.dataset.lt:m.houseTemp());close();setTimeout(sync,50);return}
     if(b.dataset.add){const rep=$('qrep').checked;addFrom({type:'cat',key:b.dataset.add,replacePend:rep&&m.catalog.find(c=>c.key==b.dataset.add).hang});return}
     if(b.hasAttribute('data-url')){fromUrl($('qurl').value.trim());return}
     if(b.hasAttribute('data-search')){const q=$('qq').value.trim();if(q)window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q+' fundo branco'),'_blank','noopener');msg('Abri a pesquisa em outra aba. Na foto escolhida, clique com o botão direito em Copiar endereço da imagem e cole no campo de link abaixo, ou salve a foto e use Foto JPEG/PNG.');return}
@@ -457,6 +468,10 @@ rtBtn.addEventListener('click',()=>m.setRT(rtBtn.getAttribute('aria-pressed')!='
     if(e.target.id=='qglb')addFrom({type:'glb',blob:f,name:f.name.replace(/\.[^.]+$/,'').slice(0,40),...fileOpts(),size:Math.max(0.05,+$('qsz').value||1)});
   });
   $('addb').addEventListener('click',()=>open('add'));
+  $('lightb').addEventListener('click',()=>open('light'));
+  $('plight').addEventListener('click',()=>{$('m3d').scrollIntoView({block:'start'});open('light')});
+  $('placeend').addEventListener('click',()=>m.placeLight(null));
+  window.__openSheet=open;
   $('padd').addEventListener('click',()=>{$('m3d').scrollIntoView({block:'start'});open('add')});
   $('pedit').addEventListener('click',()=>$('edit').click());
   function setHour(h){const r=$('hr');r.value=h;r.dispatchEvent(new Event('input',{bubbles:true}))}
@@ -471,7 +486,7 @@ rtBtn.addEventListener('click',()=>m.setRT(rtBtn.getAttribute('aria-pressed')!='
   $('hr').addEventListener('input',()=>setTimeout(sync));
   qbar.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;
-    if(q=='views'||q=='hour'||q=='add')open(q);
+    if(q=='views'||q=='hour'||q=='add'||q=='light')open(q);
     else if(q=='lights'){const order=['auto','on','off'];press('lz',order[(order.indexOf(cur('lz'))+1)%3]);close()}
     else if(q=='proj'){press('pj',cur('pj')=='on'?'off':'on');close()}
     else if(q=='gate'){press('gt',cur('gt')=='1'?'0':'1');close()}
