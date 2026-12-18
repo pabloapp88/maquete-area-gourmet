@@ -135,7 +135,7 @@ export function start(el, ui) {
 	const fl = box(0, W, -0.02, 0, 0, D, M.porc, 0.8);
 	box(0, LOTW, -0.03, -0.01, D, PATIO, M.conc, 2);
 	box(0, COR, -0.03, -0.01, PATIO, PATIO + HD, M.conc, 2, houseG);                 // corredor esquerdo 1,00 m
-	box(LOTW - COR, LOTW, -0.03, -0.01, PATIO, PATIO + HD, M.conc, 2, houseG);       // corredor direito 1,00 m
+	box(LOTW - COR, LOTW, -0.03, -0.01, PATIO, PATIO + HD - 5.2, M.conc, 2, houseG);       // corredor direito 1,00 m
 	const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), M.grass);
 	ground.rotation.x = -Math.PI / 2; ground.position.y = -0.04; ground.receiveShadow = true; root.add(ground);
 	// faixas de grama no quintal
@@ -388,12 +388,12 @@ export function start(el, ui) {
 	const GZ = QH - 5.2, GX0 = 4.56;                                                     // garagem coberta: 5,20 m de fundo
 	box(X0, X1, 0, HE, PATIO, GZ, M.white, 1, houseG);
 	box(X0, GX0, 0, HE, GZ, QH, M.white, 1, houseG);                                    // quarto da frente (janela), com o corredor esquerdo ao lado
-	box(X1 - 0.15, X1, 0, HE, GZ, QH, M.bala, 1, houseG);                                // parede direita da garagem, com o corredor direito ao lado
-	box(GX0, X1, 2.94, HE, GZ, QH, M.ceil, 1, houseG);                                   // laje da garagem
+	box(LOTW, LOTW + T, 2.2, HE, GZ, QH, M.bala, 1, houseG);                             // garagem vai até o muro direito: muro sobe até a laje
+	box(GX0, LOTW, 2.94, HE, GZ, QH, M.ceil, 1, houseG);                                 // laje da garagem
 	box(4.2, 5.4, 0, 2.2, PATIO - 0.02, PATIO, M.door, 1, houseG);                       // porta para o quintal
 	// platibanda branca da frente
-	box(X0, X1, HE, 4.54, QH - 0.15, QH, M.white, 1, houseG);
-	box(X0 - 0.05, X1 + 0.05, 4.54, 4.6, QH - 0.2, QH + 0.03, M.white, 1, houseG);
+	box(X0, LOTW, HE, 4.54, QH - 0.15, QH, M.white, 1, houseG);
+	box(X0 - 0.05, LOTW + 0.05, 4.54, 4.6, QH - 0.2, QH + 0.03, M.white, 1, houseG);
 	// telhado: duas águas de 30%, cumeeira no meio, caindo para os corredores
 	{
 		const ov = 0.4, run = XC - X0 + ov, rise = run * 0.3, len = Math.hypot(run, rise), zl = QH - 0.15 - (PATIO - ov);
@@ -414,15 +414,20 @@ export function start(el, ui) {
 	box(1.39, 2.11, 1.29, 1.31, QH + 0.03, QH + 0.04, M.black, 1, houseG); box(1.74, 1.76, 0.44, 2.16, QH + 0.03, QH + 0.04, M.black, 1, houseG);
 	for (const x of [2.95, 3.65]) { box(x - 0.05, x + 0.05, 1.62, 1.8, QH, QH + 0.1, M.black, 1, houseG); const b = box(x - 0.03, x + 0.03, 1.6, 1.62, QH + 0.02, QH + 0.08, M.bulb, 1, houseG); b.castShadow = false; }
 	// garagem: piso de porcelanato, fundo em bala de coco com porta e duas janelas estreitas, viga revestida em Pratic Stone 3035 com LED
-	box(GX0, X1 - 0.15, 0, 0.012, GZ, QH, M.porc, 0.8, houseG);
-	box(GX0, X1 - 0.15, 0, 2.94, GZ, GZ + 0.02, M.bala, 1, houseG);
+	box(GX0, LOTW, 0, 0.012, GZ, QH, M.porc, 0.8, houseG);
+	box(GX0, X1, 0, 2.94, GZ, GZ + 0.02, M.bala, 1, houseG);
+	// entrada do corredor direito no fundo da garagem: vão de 1,00 m com grade branca (como na foto)
+	box(X1, LOTW, 2.2, 2.94, GZ - 0.15, GZ, M.bala, 1, houseG);
+	{ const gw = std({ color: 0xf2f2f0, roughness: 0.4, metalness: 0.3 });
+	  box(X1 + 0.03, LOTW - 0.03, 0.02, 0.06, GZ - 0.06, GZ - 0.02, gw, 1, houseG); box(X1 + 0.03, LOTW - 0.03, 2.1, 2.14, GZ - 0.06, GZ - 0.02, gw, 1, houseG);
+	  for (let x = X1 + 0.05; x < LOTW - 0.04; x += 0.12) box(x, x + 0.02, 0.06, 2.1, GZ - 0.05, GZ - 0.03, gw, 1, houseG); }
 	box(5.3, 6.2, 0, 2.1, GZ + 0.02, GZ + 0.06, M.door, 1, houseG);
 	box(5.4, 6.1, 0.9, 1.9, GZ + 0.06, GZ + 0.065, M.glass, 1, houseG);
 	box(6.02, 6.12, 1.0, 1.03, GZ + 0.06, GZ + 0.1, M.black, 1, houseG);
 	for (const x of [6.6, 7.1]) { box(x, x + 0.28, 0.9, 2.1, GZ + 0.02, GZ + 0.05, M.black, 1, houseG); box(x + 0.03, x + 0.25, 0.93, 2.07, GZ + 0.05, GZ + 0.055, M.glass, 1, houseG); }
-	box(GX0 - 0.15, X1, 2.94, 3.44, QH - 0.3, QH + 0.05, M.stone, 0.6, houseG);          // viga de pedra só sobre a garagem
-	box(X1 - 0.3, X1, 0, 3.44, QH - 0.3, QH + 0.05, M.stone, 0.6, houseG);               // pilar de pedra (direita da garagem)
-	{ const l = box(GX0, X1 - 0.32, 2.925, 2.94, QH - 0.05, QH - 0.02, M.led, 1, houseG); l.castShadow = false; }
+	box(GX0 - 0.15, LOTW, 2.94, 3.44, QH - 0.3, QH + 0.05, M.stone, 0.6, houseG);        // viga de pedra da garagem, até o muro
+	box(LOTW - 0.3, LOTW, 0, 3.44, QH - 0.3, QH + 0.05, M.stone, 0.6, houseG);           // pilar de pedra junto ao muro direito
+	{ const l = box(GX0, LOTW - 0.32, 2.925, 2.94, QH - 0.05, QH - 0.02, M.led, 1, houseG); l.castShadow = false; }
 	// pergolado amadeirado 3,71 × 2,00, altura 3,29, réguas 0,11 a cada 0,15
 	{
 		const px0 = 0.2, px1 = px0 + 3.71, pz1 = QH + 2.0, py = 3.29, pw = std({ map: T_.wood, color: 0x8a6a50, roughness: 0.6 });
