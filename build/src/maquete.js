@@ -874,7 +874,11 @@ export function start(el, ui) {
 		_v.copy(h.p).sub(c).applyAxisAngle(THREE.Object3D.DEFAULT_UP, ry).multiplyScalar(s);
 		o.position.copy(c).add(_v); o.position.x += e.dx || 0; o.position.y += e.dy || 0; o.position.z += e.dz || 0;
 		o.rotation.y = h.r + ry; o.scale.setScalar(h.s * s);
-		if (e.color) o.traverse(m => { if (m.isMesh && !m.userData.keepColor) { if (!m.userData.ownMat) { m.material = m.material.clone(); m.userData.ownMat = true; } m.material.color.set(e.color); if (m.material.map && !m.userData.keepMap) m.material.map = null; m.material.needsUpdate = true; } });
+		o.traverse(m => {
+			if (!m.isMesh || m.userData.keepColor) return;
+			if (e.color) { if (!m.userData.origMat) { m.userData.origMat = m.material; m.material = m.material.clone(); } m.material.color.set(e.color); if (m.material.map && !m.userData.keepMap) m.material.map = null; m.material.needsUpdate = true; }
+			else if (m.userData.origMat) { m.material = m.userData.origMat; delete m.userData.origMat; }
+		});
 	}
 	for (const o of items) if (edits[o.userData.eid]) applyEdit(o);
 	const saveEdits = () => { try { localStorage.setItem(EK, JSON.stringify(edits)); } catch (e) {} };
@@ -1017,6 +1021,7 @@ export function start(el, ui) {
 	}
 	let nextId = added.reduce((m, a) => Math.max(m, a.id), 0) + 1;
 	async function addItem(spec) {
+		snap();
 		const hang = spec.type === 'cat' ? !!CAT[spec.key].hang : !!spec.hang;
 		const rec = { id: nextId++, type: spec.type, key: spec.key, size: spec.size, hang, bg: spec.bg, replacePend: !!spec.replacePend, name: spec.name || (spec.type === 'cat' ? CAT[spec.key].n : spec.type === 'glb' ? 'Modelo 3D' : 'Foto'), ...placeFor(hang, spec.replacePend, spec.type === 'cat' ? CAT[spec.key].y || 0 : 0), r: 0, e: {} };
 		if (spec.blob) { rec.file = 'f' + rec.id + '-' + Date.now(); await IDB.put(rec.file, spec.blob); }
@@ -1029,11 +1034,34 @@ export function start(el, ui) {
 	const countEdits = () => Object.keys(edits).length + added.length;
 	setTimeout(async () => { for (const r of added) { try { await spawn(r); } catch (e) { console.warn(e); } } ui.onEdits && ui.onEdits(countEdits()); }, 0);
 
+	// ---- histórico: desfazer / refazer (até 60 passos nesta visita)
+	const hist = [], redo = [];
+	const state = () => JSON.stringify({ e: edits, a: added });
+	function snap() { hist.push(state()); if (hist.length > 60) hist.shift(); redo.length = 0; ui.onHist && ui.onHist(hist.length, 0); }
+	async function restore(str) {
+		const st = JSON.parse(str); edits = st.e; added = st.a; saveEdits(); saveAdded();
+		for (const o of items) applyEdit(o);
+		for (const g of [...addG.children]) if (!added.some(a => a.id === g.userData.addId)) g.removeFromParent();
+		for (const r of added) { const g = addG.children.find(c => c.userData.addId === r.id); if (g) applyEdit(g); else { try { await spawn(r); } catch (e) { console.warn(e); } } }
+		nextId = added.reduce((m, a) => Math.max(m, a.id), nextId - 1) + 1;
+		select(null); setSun({}); shadowDirty = true; need = true;
+		ui.onEdits && ui.onEdits(countEdits()); ui.onHist && ui.onHist(hist.length, redo.length);
+	}
+	async function undo() { if (!hist.length) return; redo.push(state()); await restore(hist.pop()); }
+	async function redoF() { if (!redo.length) return; hist.push(state()); await restore(redo.pop()); }
+	async function resetAll() { snap(); await restore(JSON.stringify({ e: {}, a: [] })); }
+	addEventListener('keydown', e => {
+		if (!(e.ctrlKey || e.metaKey) || e.target.closest?.('input,textarea')) return;
+		const k = e.key.toLowerCase();
+		if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redoF(); }
+	});
+
 	// ---- barra de edição
 	const bar = document.createElement('div'); bar.className = 'editbar'; bar.hidden = true; el.appendChild(bar);
 	const SW = [['#eef0ee', 'Branco gelo'], ['#e5d8c4', 'Bala de coco'], ['#d9c7a6', 'Areia'], ['#cfcac0', 'Fendi'], ['#b9b6b0', 'Cinza'], ['#5a5a5a', 'Grafite'], ['#1f1f1f', 'Preto'], ['#9aa88a', 'Verde sálvia'], ['#b36a4a', 'Terracota'], ['#2f5d6b', 'Azul petróleo'], ['#8a6a4a', 'Madeira'], ['#d9a441', 'Mostarda']];
-	bar.innerHTML = `<p class="eb-t">Clique num item da maquete, ou use Adicionar</p><div class="eb-r" hidden><button data-a="del">Remover</button><button data-a="ry">Girar 15°</button><button data-a="ry90">90°</button><button data-a="up">Subir</button><button data-a="dn">Descer</button><button data-a="big">Maior</button><button data-a="small">Menor</button><button data-a="mx-">◀</button><button data-a="mz-">▲</button><button data-a="mz">▼</button><button data-a="mx">▶</button><span class="eb-sw">${SW.map(([c, n]) => `<button data-c="${c}" style="background:${c}" title="${n}" aria-label="Cor ${n}"></button>`).join('')}<label class="eb-pick" title="Escolher qualquer cor">Outra cor<input type="color" value="#d9c7a6"></label></span><button data-a="reset">Voltar ao original</button></div>`;
+	bar.innerHTML = `<div class="eb-h"><button data-h="undo" disabled>↶ Desfazer</button><button data-h="redo" disabled>↷ Refazer</button></div><p class="eb-t">Clique num item da maquete, ou use Adicionar</p><div class="eb-r" hidden><button data-a="del">Remover</button><button data-a="ry">Girar 15°</button><button data-a="ry90">90°</button><button data-a="up">Subir</button><button data-a="dn">Descer</button><button data-a="big">Maior</button><button data-a="small">Menor</button><button data-a="mx-">◀</button><button data-a="mz-">▲</button><button data-a="mz">▼</button><button data-a="mx">▶</button><span class="eb-sw">${SW.map(([c, n]) => `<button data-c="${c}" style="background:${c}" title="${n}" aria-label="Cor ${n}"></button>`).join('')}<label class="eb-pick" title="Escolher qualquer cor">Outra cor<input type="color" value="#d9c7a6"></label></span><button data-a="reset">Voltar ao original</button></div>`;
 	const ebT = bar.querySelector('.eb-t'), ebR = bar.querySelector('.eb-r');
+	{ const prev = ui.onHist; ui.onHist = (h, r) => { bar.querySelector('[data-h=undo]').disabled = !h; bar.querySelector('[data-h=redo]').disabled = !r; prev && prev(h, r); }; }
 	function select(o) {
 		sel = o; ebR.hidden = !o;
 		if (o) { selBox.setFromObject(o); selBox.visible = true; ebT.textContent = (o.userData.addId != null ? (added.find(a => a.id === o.userData.addId) || {}).name + ': ' : o.userData.name ? o.userData.name + ': ' : 'Item selecionado: ') + 'arraste para mover, ou use os botões'; }
@@ -1041,20 +1069,23 @@ export function start(el, ui) {
 		need = true;
 	}
 	const r2 = v => Math.round(v * 100) / 100;
+	bar.addEventListener('pointerdown', ev => { if (sel && ev.target.closest('.eb-pick')) snap(); });
 	bar.addEventListener('input', ev => {
 		if (!sel || ev.target.type !== 'color') return;
 		recFor(sel).color = ev.target.value; applyEdit(sel); saveEdits(); saveAdded(); shadowDirty = true; need = true;
 		ui.onEdits && ui.onEdits(countEdits());
 	});
 	bar.addEventListener('click', async ev => {
-		const b = ev.target.closest('button'); if (!b || !sel) return;
+		const b = ev.target.closest('button'); if (!b) return;
+		if (b.dataset.h === 'undo') { undo(); return; } if (b.dataset.h === 'redo') { redoF(); return; }
+		if (!sel) return;
+		snap();
 		const e = recFor(sel), a = b.dataset.a;
 		if (b.dataset.c) e.color = b.dataset.c;
 		else if (a === 'del') {
 			if (sel.userData.addId != null) {
 				const i = added.findIndex(x => x.id === sel.userData.addId), rec = added[i];
 				if (rec && rec.replacePend && !added.some(x => x !== rec && x.replacePend)) { const pe = edits[pend.userData.eid]; if (pe) { delete pe.del; applyEdit(pend); saveEdits(); } }
-				if (rec && rec.file) IDB.del(rec.file);
 				added.splice(i, 1); saveAdded(); sel.removeFromParent(); select(null); shadowDirty = true; ui.onEdits && ui.onEdits(countEdits()); return;
 			}
 			e.del = true;
@@ -1065,7 +1096,7 @@ export function start(el, ui) {
 		else if (a === 'big' || a === 'small') e.sc = r2(Math.min(4, Math.max(0.2, (e.sc || 1) * (a === 'big' ? 1.1 : 1 / 1.1))));
 		else if (a === 'mx' || a === 'mx-') e.dx = r2((e.dx || 0) + (a === 'mx' ? 0.1 : -0.1));
 		else if (a === 'mz' || a === 'mz-') e.dz = r2((e.dz || 0) + (a === 'mz' ? 0.1 : -0.1));
-		else if (a === 'reset') { if (sel.userData.addId != null) { const rec = added.find(x => x.id === sel.userData.addId); rec.e = {}; } else delete edits[sel.userData.eid]; saveEdits(); saveAdded(); location.reload(); return; }
+		else if (a === 'reset') { if (sel.userData.addId != null) { const rec = added.find(x => x.id === sel.userData.addId); rec.e = {}; } else delete edits[sel.userData.eid]; }
 		applyEdit(sel); saveEdits(); saveAdded(); shadowDirty = true;
 		if (e.del) select(null); else select(sel);
 		ui.onEdits && ui.onEdits(countEdits());
@@ -1087,7 +1118,7 @@ export function start(el, ui) {
 		const hit = ray.intersectObject(sel, true)[0]; if (!hit) return;
 		dragPlane.set(new THREE.Vector3(0, 1, 0), -hit.point.y);
 		const rec = recFor(sel);
-		drag = { start: hit.point.clone(), dx: rec.dx || 0, dz: rec.dz || 0, id: e.pointerId };
+		snap(); drag = { start: hit.point.clone(), dx: rec.dx || 0, dz: rec.dz || 0, id: e.pointerId };
 		controls.enabled = false;
 	}, true);
 	addEventListener('pointermove', e => {
@@ -1098,6 +1129,7 @@ export function start(el, ui) {
 	});
 	addEventListener('pointerup', e => {
 		if (!drag || e.pointerId !== drag.id) return;
+		const rec = recFor(sel); if ((rec.dx || 0) === drag.dx && (rec.dz || 0) === drag.dz) { hist.pop(); ui.onHist && ui.onHist(hist.length, redo.length); }
 		drag = null; saveEdits(); saveAdded(); shadowDirty = true; need = true;
 		setTimeout(() => { controls.enabled = true; }, 0);
 	});
@@ -1208,5 +1240,5 @@ export function start(el, ui) {
 		requestAnimationFrame(loop);
 	}
 	setSun(); go('mesa'); resize(); loop();
-	return { setEdit, clearEdits: () => { localStorage.removeItem(EK); localStorage.removeItem(AK); for (const r of added) if (r.file) IDB.del(r.file); setTimeout(() => location.reload(), 150); }, addItem, catalog: Object.entries(CAT).map(([k, v]) => ({ key: k, name: v.n, hang: !!v.hang })), setGate: on => { gateSt.want = on ? 1 : 0; need = true; }, setHouse: v => { houseG.visible = v; setSun({}); shadowDirty = true; if (pt && rtOn && pt.scene) setRT(false); need = true; }, setProjector: on => { proj.want = on ? 1 : 0; if (rtOn) setRT(false); need = true; }, go, key: (k, on) => { keys[k] = on; }, setWalk, setHots: v => { showHots = v; need = true; }, setSun, solar, SITE, setRT, setFinish, setCut, get cut() { return cut; }, snapshot: () => renderer.domElement.toDataURL('image/jpeg', 0.92) };
+	return { setEdit, clearEdits: resetAll, undo, redo: redoF, addItem, catalog: Object.entries(CAT).map(([k, v]) => ({ key: k, name: v.n, hang: !!v.hang })), setGate: on => { gateSt.want = on ? 1 : 0; need = true; }, setHouse: v => { houseG.visible = v; setSun({}); shadowDirty = true; if (pt && rtOn && pt.scene) setRT(false); need = true; }, setProjector: on => { proj.want = on ? 1 : 0; if (rtOn) setRT(false); need = true; }, go, key: (k, on) => { keys[k] = on; }, setWalk, setHots: v => { showHots = v; need = true; }, setSun, solar, SITE, setRT, setFinish, setCut, get cut() { return cut; }, snapshot: () => renderer.domElement.toDataURL('image/jpeg', 0.92) };
 }

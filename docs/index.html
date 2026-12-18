@@ -137,6 +137,7 @@ dialog button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid 
 #rthint{font-size:12px}
 .qbar{display:none}.qbar[hidden]{display:none}
 }
+.eb-h{float:right;display:flex;gap:6px;margin:-2px 0 0 8px}.eb-h button{min-height:34px;padding:0 10px;border-radius:6px;border:1px solid #fff4;background:#2a2a2a;color:#fff;font-size:13px}.eb-h button:disabled,.seg button:disabled{opacity:.4}
 .eb-pick{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:6px;border:1px solid #fff4;background:#2a2a2a;color:#fff;font-size:13px;cursor:pointer}
 .eb-pick input{width:28px;height:24px;border:0;padding:0;background:none}
 .panel h3{font-size:15px;margin-bottom:8px}
@@ -188,7 +189,7 @@ input[type=range]{accent-color:var(--acc)}
 <div><h3>Projetor e tela retrátil</h3><div class="seg" id="pj"></div></div>
 <div><h3>Portão</h3><div class="seg" id="gt"></div></div>
 <div><h3>Casa principal</h3><div class="seg" id="hs"></div></div>
-<div><h3>Editar a maquete</h3><div class="seg"><button id="pedit">Editar itens e cores</button><button id="padd">+ Adicionar item</button></div><p class="hint">No Editar, clique numa parede, janela, pergolado ou móvel para remover, arrastar, girar ou pintar (12 cores ou Outra cor).</p></div></div>
+<div><h3>Editar a maquete</h3><div class="seg"><button id="pedit">Editar itens e cores</button><button id="padd">+ Adicionar item</button></div><div class="seg" style="margin-top:6px"><button id="pundo" disabled>↶ Desfazer</button><button id="predo" disabled>↷ Refazer</button><button id="pall">Voltar tudo como era</button></div><p class="hint">No Editar, clique numa parede, janela, pergolado ou móvel para remover, arrastar, girar ou pintar. Errou? Desfazer (Ctrl+Z) volta um passo; Voltar tudo como era restaura a maquete original, e também dá para desfazer.</p></div></div>
 <div><h3>Vista</h3><div class="seg" id="v3"></div></div>
 <div><h3>Sol</h3>
 <div class="seg" id="dt"></div>
@@ -296,6 +297,7 @@ const sheets=[
  ['img/marm-2.jpg','Marmoraria · bancada gourmet'],['img/marc-3.jpg','Marcenaria · prateleiras e armário'],['img/marc-4.jpg','Marcenaria · armário 2,01 m'],['img/marm-3.jpg','Marmoraria · lavabo e lavanderia (bege bahia)']
 ];
 const log=[
+ ['18/12/2026','Versão 19','Desfazer e Refazer (também Ctrl+Z e Ctrl+Y) na barra do Editar e no painel, guardando até 60 passos: remover, mover, arrastar, girar, cor, tamanho e itens adicionados. Voltar ao original de um item e Voltar tudo como era agora acontecem na hora, sem recarregar, e também podem ser desfeitos.'],
  ['18/12/2026','Versão 18','No computador, a maquete ocupa a tela inteira à esquerda e o painel de controles fica fixo à direita, sem margens sobrando: controles rápidos em duas colunas no topo, vistas em grade e o restante rolando dentro do painel.'],
  ['18/12/2026','Versão 17','Cerca viva da área da frente retirada. Pergolado, janela do quarto, arandelas, porta, janelas estreitas, grade do corredor e planta viraram peças únicas: no Editar, um clique remove, move, gira ou pinta. Paleta de 12 cores de parede (Branco gelo, Bala de coco, Areia, Fendi, Cinza, Grafite, Preto, Verde sálvia, Terracota, Azul petróleo, Madeira, Mostarda) e Outra cor livre. Catálogo com 5 janelas, porta pivotante, 3 pergolados e arandela, e botão Pesquisar imagens. No computador, a maquete e o painel ficam presos na tela, com Luzes, Projetor, Portão, Casa e Editar no topo; no celular a barra ganhou o botão Casa.'],
  ['18/12/2026','Versão 16','Garagem coberta vai até o muro da direita, sem corredor na frente. O corredor direito começa no fundo da garagem, com entrada de grade branca (como na foto); o corredor esquerdo segue ao lado do quarto até a área da frente.'],
@@ -351,7 +353,7 @@ show();list();
 </script>
 <script type="module">
 {const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');hh();addEventListener('resize',hh)}
-import {start} from './maquete.js?v=18';
+import {start} from './maquete.js?v=19';
 const $=id=>document.getElementById(id);
 const y=new Date().getFullYear();
 const opts={v3:[['mesa','Mesa'],['bancada','Bancada'],['churrasqueira','Churrasqueira'],['lavabo','Lavabo'],['lavanderia','Lavanderia'],['deposito','Depósito'],['tela','Tela'],['portao','Portão'],['frente','Área da frente'],['garagem','Garagem'],['fachada','Fachada'],['calcada','Calçada'],['corredor','Corredores'],['quintal','Do quintal'],['maquete','Maquete'],['planta','Planta']],
@@ -373,6 +375,7 @@ try{
   onSun:s=>{$('sunr').textContent=s.up?`Sol a ${Math.round(s.el)}° de altura, vindo do ${s.card} (azimute ${Math.round(s.az)}°).`:'Sol abaixo do horizonte.'},
   onHouse:on=>{$('hs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==(on?'1':'0')))},
   onEdit:on=>$('edit').setAttribute('aria-pressed',on),
+  onHist:(h,r)=>{$('pundo').disabled=!h;$('predo').disabled=!r},
   onEdits:n=>{const e=$('edn');if(!e)return;e.textContent=n?n+' item(ns) alterado(s) ou adicionado(s). As edições ficam salvas neste navegador.':'Nenhuma. Use Editar para remover, arrastar, subir, girar, mudar tamanho ou cor de um item, e + Adicionar para colocar lustres, rede, móveis, uma foto ou um modelo 3D.';$('edclr').hidden=!n},
   onWalk:on=>{$('walk').setAttribute('aria-pressed',on);$('whint').hidden=!on;$('pad').hidden=!on},
   onView:k=>{$('v3').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k))},
@@ -386,7 +389,10 @@ $('hrv').textContent=fmtH(9);
 $('hr').addEventListener('input',e=>{const h=+e.target.value;$('hrv').textContent=fmtH(h);m.setSun({hour:h})});
 seg($('gt'),[['0','Fechado'],['1','Aberto']],'0',k=>{m.setGate(k=='1');m.go('portao')});
 $('edit').addEventListener('click',()=>m.setEdit($('edit').getAttribute('aria-pressed')!='true'));
-$('edclr').addEventListener('click',()=>{if(confirm('Desfazer todas as edições e voltar à maquete original?'))m.clearEdits()});
+$('edclr').addEventListener('click',()=>m.clearEdits());
+$('pall').addEventListener('click',()=>m.clearEdits());
+$('pundo').addEventListener('click',()=>m.undo());
+$('predo').addEventListener('click',()=>m.redo());
 seg($('hs'),[['0','Oculta'],['1','Mostrar']],'0',k=>m.setHouse(k=='1'));
 seg($('lz'),opts.lz,'auto',k=>m.setSun({lights:k}));
 seg($('pj'),[['off','Desligado'],['on','Ligar projetor']],'off',k=>{m.setProjector(k=='on');if(k=='on')m.go('tela')});
