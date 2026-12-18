@@ -120,6 +120,10 @@ dialog button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid 
 .hud{position:absolute;left:10px;bottom:10px;padding:6px 10px;background:#000a;color:#fff;font-size:13px;border-radius:4px;pointer-events:none}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:#334;font-size:15px}
 .panel{display:grid;gap:18px}
+.qk{display:grid;gap:14px;padding:12px;border:1px solid var(--line);border-radius:8px}
+@media(min-width:901px){.m3d{grid-template-columns:minmax(0,1fr) 320px}.stage{position:sticky;top:64px;height:calc(100vh - 84px);max-height:900px}.panel{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow-y:auto;padding-right:6px;overscroll-behavior:contain}#m3d .top{margin-bottom:12px}}
+.eb-pick{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:6px;border:1px solid #fff4;background:#2a2a2a;color:#fff;font-size:13px;cursor:pointer}
+.eb-pick input{width:28px;height:24px;border:0;padding:0;background:none}
 .panel h3{font-size:15px;margin-bottom:8px}
 .panel .seg button{min-height:40px;padding:0 12px;font-size:15px}
 .rt{width:100%;min-height:48px;border-radius:6px;border:0;background:var(--acc);color:#fff;font-weight:600}
@@ -160,10 +164,15 @@ input[type=range]{accent-color:var(--acc)}
 <div class="top"><div><h1>Maquete 3D da área gourmet</h1>
 <p>Nas medidas do projeto. Clique nos atalhos para ir a cada parte. Um clique num ponto faz a maquete girar em volta dele; arraste para girar, role para aproximar na direção do mouse, duplo clique para chegar perto. Andar circula como se estivesse lá.</p></div></div>
 <div class="m3d">
-<div class="stage" id="stage"><div class="load" id="load">Carregando a maquete…</div><div class="hud" id="hud" hidden></div><div class="tools"><button id="edit" aria-pressed="false">Editar</button><button id="walk" aria-pressed="false">Andar</button><button id="hots" aria-pressed="true">Atalhos</button><button id="addb">+ Adicionar</button></div><div class="pad" id="pad" hidden><span></span><button data-key="w" aria-label="Andar para frente">▲</button><span></span><button data-key="a" aria-label="Andar para a esquerda">◀</button><button data-key="s" aria-label="Andar para trás">▼</button><button data-key="d" aria-label="Andar para a direita">▶</button></div><div class="qbar" id="qbar"><button data-q="add">+ Item</button><button data-q="views">Vistas</button><button data-q="hour">Hora <small id="qh">09:00</small></button><button data-q="lights">Luzes <small id="ql">auto</small></button><button data-q="proj" aria-pressed="false">Projetor</button><button data-q="gate" aria-pressed="false">Portão</button><button data-q="render">Render</button></div><div class="sheet" id="sheet" hidden></div><p class="walkhint" id="whint" hidden>Arraste para olhar · W A S D ou setas para andar · duplo clique para ir até o ponto</p></div>
+<div class="stage" id="stage"><div class="load" id="load">Carregando a maquete…</div><div class="hud" id="hud" hidden></div><div class="tools"><button id="edit" aria-pressed="false">Editar</button><button id="walk" aria-pressed="false">Andar</button><button id="hots" aria-pressed="true">Atalhos</button><button id="addb">+ Adicionar</button></div><div class="pad" id="pad" hidden><span></span><button data-key="w" aria-label="Andar para frente">▲</button><span></span><button data-key="a" aria-label="Andar para a esquerda">◀</button><button data-key="s" aria-label="Andar para trás">▼</button><button data-key="d" aria-label="Andar para a direita">▶</button></div><div class="qbar" id="qbar"><button data-q="add">+ Item</button><button data-q="views">Vistas</button><button data-q="hour">Hora <small id="qh">09:00</small></button><button data-q="lights">Luzes <small id="ql">auto</small></button><button data-q="proj" aria-pressed="false">Projetor</button><button data-q="house" aria-pressed="false">Casa</button><button data-q="gate" aria-pressed="false">Portão</button><button data-q="render">Render</button></div><div class="sheet" id="sheet" hidden></div><p class="walkhint" id="whint" hidden>Arraste para olhar · W A S D ou setas para andar · duplo clique para ir até o ponto</p></div>
 <div class="panel">
 <button class="rt" id="rt" aria-pressed="false">Renderizar esta vista</button>
 <p class="hint" id="rthint">Escolha o enquadramento na maquete e clique: o quadro parado é calculado com luz e reflexos reais. Mexer na câmera cancela e volta para a maquete.</p>
+<div class="qk"><div><h3>Luzes</h3><div class="seg" id="lz"></div></div>
+<div><h3>Projetor e tela retrátil</h3><div class="seg" id="pj"></div></div>
+<div><h3>Portão</h3><div class="seg" id="gt"></div></div>
+<div><h3>Casa principal</h3><div class="seg" id="hs"></div></div>
+<div><h3>Editar a maquete</h3><div class="seg"><button id="pedit">Editar itens e cores</button><button id="padd">+ Adicionar item</button></div><p class="hint">No Editar, clique numa parede, janela, pergolado ou móvel para remover, arrastar, girar ou pintar (12 cores ou Outra cor).</p></div></div>
 <div><h3>Vista</h3><div class="seg" id="v3"></div></div>
 <div><h3>Sol</h3>
 <div class="seg" id="dt"></div>
@@ -171,11 +180,7 @@ input[type=range]{accent-color:var(--acc)}
 <input type="range" id="hr" min="5" max="22" step="0.25" value="9" style="width:100%;min-height:44px">
 <p class="hint" id="sunr"></p>
 </div>
-<div><h3>Portão</h3><div class="seg" id="gt"></div></div>
 <div><h3>Edições feitas na maquete</h3><p class="hint" id="edn">Nenhuma. Use Editar para remover, arrastar, subir, girar, mudar tamanho ou cor de um item, e + Adicionar para colocar lustres, rede, móveis, uma foto ou um modelo 3D.</p><button class="seg-reset" id="edclr" hidden>Desfazer todas as edições</button></div>
-<div><h3>Casa principal</h3><div class="seg" id="hs"></div></div>
-<div><h3>Luzes</h3><div class="seg" id="lz"></div></div>
-<div><h3>Projetor e tela retrátil</h3><div class="seg" id="pj"></div><p class="hint">A tela desce na parede do lavabo e o projetor do teto liga. Fica melhor à noite: escolha 19h no Sol.</p></div>
 <div><h3>Parede da pia (10 × 30)</h3><div class="seg" data-f="parede"></div></div>
 <div><h3>Armário inferior</h3><div class="seg" data-f="armario"></div></div>
 <div><h3>Churrasqueira</h3><div class="seg" data-f="churrasqueira"></div></div>
@@ -275,6 +280,7 @@ const sheets=[
  ['img/marm-2.jpg','Marmoraria · bancada gourmet'],['img/marc-3.jpg','Marcenaria · prateleiras e armário'],['img/marc-4.jpg','Marcenaria · armário 2,01 m'],['img/marm-3.jpg','Marmoraria · lavabo e lavanderia (bege bahia)']
 ];
 const log=[
+ ['18/12/2026','Versão 17','Cerca viva da área da frente retirada. Pergolado, janela do quarto, arandelas, porta, janelas estreitas, grade do corredor e planta viraram peças únicas: no Editar, um clique remove, move, gira ou pinta. Paleta de 12 cores de parede (Branco gelo, Bala de coco, Areia, Fendi, Cinza, Grafite, Preto, Verde sálvia, Terracota, Azul petróleo, Madeira, Mostarda) e Outra cor livre. Catálogo com 5 janelas, porta pivotante, 3 pergolados e arandela, e botão Pesquisar imagens. No computador, a maquete e o painel ficam presos na tela, com Luzes, Projetor, Portão, Casa e Editar no topo; no celular a barra ganhou o botão Casa.'],
  ['18/12/2026','Versão 16','Garagem coberta vai até o muro da direita, sem corredor na frente. O corredor direito começa no fundo da garagem, com entrada de grade branca (como na foto); o corredor esquerdo segue ao lado do quarto até a área da frente.'],
  ['18/12/2026','Versão 15','Frente da casa conferida com a foto atual: corredores laterais de 1,00 m abertos dos dois lados até a área da frente; quarto com a janela nova à esquerda e garagem coberta à direita entre eles; viga e pilar de Pratic Stone só sobre a garagem.'],
  ['18/12/2026','Versão 14','Terreno com 10,00 m de frente e 30,00 m de muro. Casa principal com 15,50 m de fundo, entre corredores de 1,00 m, e telhado de telha cerâmica em duas águas (sem laje), escondido pela platibanda. Área da frente das pranchas 08 a 11: pátio de 5,97 m com piso de concreto e juntas de grama, pergolado amadeirado 3,71 × 2,00 m com buganvília, janela nova e arandelas pretas, garagem coberta com viga e pilar em Pratic Stone 3035 e fita de LED, cerca viva à direita. O quintal da gourmet ficou com 4,48 m até a casa. Novas vistas Área da frente e Garagem.'],
@@ -327,7 +333,7 @@ show();list();
 }
 </script>
 <script type="module">
-import {start} from './maquete.js?v=16';
+import {start} from './maquete.js?v=17';
 const $=id=>document.getElementById(id);
 const y=new Date().getFullYear();
 const opts={v3:[['mesa','Mesa'],['bancada','Bancada'],['churrasqueira','Churrasqueira'],['lavabo','Lavabo'],['lavanderia','Lavanderia'],['deposito','Depósito'],['tela','Tela'],['portao','Portão'],['frente','Área da frente'],['garagem','Garagem'],['fachada','Fachada'],['calcada','Calçada'],['corredor','Corredores'],['quintal','Do quintal'],['maquete','Maquete'],['planta','Planta']],
@@ -388,6 +394,7 @@ rtBtn.addEventListener('click',()=>m.setRT(rtBtn.getAttribute('aria-pressed')!='
       sheet.innerHTML=head('Adicionar item na maquete')+'<div class="grid">'+m.catalog.map(c=>`<button data-add="${c.key}">${c.name}</button>`).join('')+`</div>
 <label class="ck"><input type="checkbox" id="qrep"> Trocar o pendente da mesa por este (lustres e pendentes)</label>
 <h5>Item da internet ou do celular</h5>
+<div class="row" style="margin-bottom:6px"><input type="url" id="qq" placeholder="Pesquisar: ex. janela preta de alumínio, pergolado"><button data-search>Pesquisar imagens</button></div>
 <div class="row"><label class="fbtn">Foto JPEG/PNG<input type="file" id="qimg" accept="image/*"></label><label class="fbtn">Modelo 3D (.glb)<input type="file" id="qglb" accept=".glb,model/gltf-binary"></label></div>
 <div class="row" style="margin-top:6px"><input type="url" id="qurl" placeholder="Link da imagem (botão direito na foto, Copiar endereço da imagem)"><button data-url>Usar link</button></div>
 <div class="row" style="margin-top:6px"><span>Tamanho (m)</span><input type="number" id="qsz" value="0.6" min="0.05" max="5" step="0.05"><label class="ck"><input type="checkbox" id="qhang"> Pendurar no teto</label><label class="ck"><input type="checkbox" id="qbg" checked> Tirar o fundo branco da foto</label></div>
@@ -405,6 +412,7 @@ rtBtn.addEventListener('click',()=>m.setRT(rtBtn.getAttribute('aria-pressed')!='
     if(b.dataset.v){press('v3',b.dataset.v);close();return}
     if(b.dataset.add){const rep=$('qrep').checked;addFrom({type:'cat',key:b.dataset.add,replacePend:rep&&m.catalog.find(c=>c.key==b.dataset.add).hang});return}
     if(b.hasAttribute('data-url')){fromUrl($('qurl').value.trim());return}
+    if(b.hasAttribute('data-search')){const q=$('qq').value.trim();if(q)window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q+' fundo branco'),'_blank','noopener');msg('Abri a pesquisa em outra aba. Na foto escolhida, clique com o botão direito em Copiar endereço da imagem e cole no campo de link abaixo, ou salve a foto e use Foto JPEG/PNG.');return}
     if(b.dataset.h){setHour(+b.dataset.h);const r=$('qhr');if(r)r.value=b.dataset.h}
   });
   sheet.addEventListener('input',e=>{if(e.target.id=='qhr')setHour(+e.target.value)});
@@ -425,12 +433,15 @@ rtBtn.addEventListener('click',()=>m.setRT(rtBtn.getAttribute('aria-pressed')!='
     if(e.target.id=='qglb')addFrom({type:'glb',blob:f,name:f.name.replace(/\.[^.]+$/,'').slice(0,40),...fileOpts(),size:Math.max(0.05,+$('qsz').value||1)});
   });
   $('addb').addEventListener('click',()=>open('add'));
+  $('padd').addEventListener('click',()=>{$('m3d').scrollIntoView({block:'start'});open('add')});
+  $('pedit').addEventListener('click',()=>$('edit').click());
   function setHour(h){const r=$('hr');r.value=h;r.dispatchEvent(new Event('input',{bubbles:true}))}
   const sync=()=>{
     $('qh').textContent=fmtH(+$('hr').value);
     $('ql').textContent={auto:'auto',on:'acesas',off:'apagadas'}[cur('lz')]||'auto';
     qbar.querySelector('[data-q=proj]').setAttribute('aria-pressed',cur('pj')=='on');
     qbar.querySelector('[data-q=gate]').setAttribute('aria-pressed',cur('gt')=='1');
+    {const hb=[...$('hs').querySelectorAll('button')];qbar.querySelector('[data-q=house]').setAttribute('aria-pressed',hb.length>1&&hb[1].getAttribute('aria-pressed')=='true')}
     const qs=$('qsun');if(qs&&$('sunr'))qs.textContent=$('sunr').textContent;
   };
   $('hr').addEventListener('input',()=>setTimeout(sync));
@@ -440,6 +451,7 @@ rtBtn.addEventListener('click',()=>m.setRT(rtBtn.getAttribute('aria-pressed')!='
     else if(q=='lights'){const order=['auto','on','off'];press('lz',order[(order.indexOf(cur('lz'))+1)%3]);close()}
     else if(q=='proj'){press('pj',cur('pj')=='on'?'off':'on');close()}
     else if(q=='gate'){press('gt',cur('gt')=='1'?'0':'1');close()}
+    else if(q=='house'){const b=[...$('hs').querySelectorAll('button')];const on=b.find(x=>x.getAttribute('aria-pressed')=='true');(b.find(x=>x!==on)||b[0]).click();close()}
     else if(q=='render'){close();$('rt').click()}
     setTimeout(sync,50);
   });

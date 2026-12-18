@@ -408,44 +408,49 @@ export function start(el, ui) {
 		const sh = new THREE.Shape(); sh.moveTo(X0, HE); sh.lineTo(X1, HE); sh.lineTo(XC, HE + (XC - X0) * 0.3); sh.lineTo(X0, HE);
 		const og = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: T, bevelEnabled: false }), M.white); og.position.z = PATIO; og.castShadow = og.receiveShadow = true; houseG.add(og);
 	}
-	// frente da casa (fachada interna, pranchas 08 a 11): janela nova 0,80 × 1,80, arandelas pretas
-	box(1.35, 2.15, 0.4, 2.2, QH - 0.02, QH + 0.03, M.black, 1, houseG);
-	box(1.39, 2.11, 0.44, 2.16, QH + 0.03, QH + 0.035, M.glass, 1, houseG);
-	box(1.39, 2.11, 1.29, 1.31, QH + 0.03, QH + 0.04, M.black, 1, houseG); box(1.74, 1.76, 0.44, 2.16, QH + 0.03, QH + 0.04, M.black, 1, houseG);
-	for (const x of [2.95, 3.65]) { box(x - 0.05, x + 0.05, 1.62, 1.8, QH, QH + 0.1, M.black, 1, houseG); const b = box(x - 0.03, x + 0.03, 1.6, 1.62, QH + 0.02, QH + 0.08, M.bulb, 1, houseG); b.castShadow = false; }
+	const named = n => { const g = new THREE.Group(); g.userData.name = n; houseG.add(g); return g; };
+	// frente da casa (fachada interna, pranchas 08 a 11): cada peça é um grupo, para remover, mover, girar ou pintar no Editar
+	const gJan = named('Janela do quarto');
+	box(1.35, 2.15, 0.4, 2.2, QH - 0.02, QH + 0.03, M.black, 1, gJan);
+	box(1.39, 2.11, 0.44, 2.16, QH + 0.03, QH + 0.035, M.glass, 1, gJan);
+	box(1.39, 2.11, 1.29, 1.31, QH + 0.03, QH + 0.04, M.black, 1, gJan); box(1.74, 1.76, 0.44, 2.16, QH + 0.03, QH + 0.04, M.black, 1, gJan);
+	const gAra = named('Arandelas');
+	for (const x of [2.95, 3.65]) { box(x - 0.05, x + 0.05, 1.62, 1.8, QH, QH + 0.1, M.black, 1, gAra); const b = box(x - 0.03, x + 0.03, 1.6, 1.62, QH + 0.02, QH + 0.08, M.bulb, 1, gAra); b.castShadow = false; }
 	// garagem: piso de porcelanato, fundo em bala de coco com porta e duas janelas estreitas, viga revestida em Pratic Stone 3035 com LED
 	box(GX0, LOTW, 0, 0.012, GZ, QH, M.porc, 0.8, houseG);
 	box(GX0, X1, 0, 2.94, GZ, GZ + 0.02, M.bala, 1, houseG);
+	const gGra = named('Grade do corredor');
 	// entrada do corredor direito no fundo da garagem: vão de 1,00 m com grade branca (como na foto)
-	box(X1, LOTW, 2.2, 2.94, GZ - 0.15, GZ, M.bala, 1, houseG);
+	box(X1, LOTW, 2.2, 2.94, GZ - 0.15, GZ, M.bala, 1, gGra);
 	{ const gw = std({ color: 0xf2f2f0, roughness: 0.4, metalness: 0.3 });
-	  box(X1 + 0.03, LOTW - 0.03, 0.02, 0.06, GZ - 0.06, GZ - 0.02, gw, 1, houseG); box(X1 + 0.03, LOTW - 0.03, 2.1, 2.14, GZ - 0.06, GZ - 0.02, gw, 1, houseG);
-	  for (let x = X1 + 0.05; x < LOTW - 0.04; x += 0.12) box(x, x + 0.02, 0.06, 2.1, GZ - 0.05, GZ - 0.03, gw, 1, houseG); }
-	box(5.3, 6.2, 0, 2.1, GZ + 0.02, GZ + 0.06, M.door, 1, houseG);
-	box(5.4, 6.1, 0.9, 1.9, GZ + 0.06, GZ + 0.065, M.glass, 1, houseG);
-	box(6.02, 6.12, 1.0, 1.03, GZ + 0.06, GZ + 0.1, M.black, 1, houseG);
-	for (const x of [6.6, 7.1]) { box(x, x + 0.28, 0.9, 2.1, GZ + 0.02, GZ + 0.05, M.black, 1, houseG); box(x + 0.03, x + 0.25, 0.93, 2.07, GZ + 0.05, GZ + 0.055, M.glass, 1, houseG); }
+	  box(X1 + 0.03, LOTW - 0.03, 0.02, 0.06, GZ - 0.06, GZ - 0.02, gw, 1, gGra); box(X1 + 0.03, LOTW - 0.03, 2.1, 2.14, GZ - 0.06, GZ - 0.02, gw, 1, gGra);
+	  for (let x = X1 + 0.05; x < LOTW - 0.04; x += 0.12) box(x, x + 0.02, 0.06, 2.1, GZ - 0.05, GZ - 0.03, gw, 1, gGra); }
+	const gPor = named('Porta da casa (garagem)');
+	box(5.3, 6.2, 0, 2.1, GZ + 0.02, GZ + 0.06, M.door, 1, gPor);
+	box(5.4, 6.1, 0.9, 1.9, GZ + 0.06, GZ + 0.065, M.glass, 1, gPor);
+	box(6.02, 6.12, 1.0, 1.03, GZ + 0.06, GZ + 0.1, M.black, 1, gPor);
+	const gJe = named('Janelas estreitas');
+	for (const x of [6.6, 7.1]) { box(x, x + 0.28, 0.9, 2.1, GZ + 0.02, GZ + 0.05, M.black, 1, gJe); box(x + 0.03, x + 0.25, 0.93, 2.07, GZ + 0.05, GZ + 0.055, M.glass, 1, gJe); }
 	box(GX0 - 0.15, LOTW, 2.94, 3.44, QH - 0.3, QH + 0.05, M.stone, 0.6, houseG);        // viga de pedra da garagem, até o muro
 	box(LOTW - 0.3, LOTW, 0, 3.44, QH - 0.3, QH + 0.05, M.stone, 0.6, houseG);           // pilar de pedra junto ao muro direito
 	{ const l = box(GX0, LOTW - 0.32, 2.925, 2.94, QH - 0.05, QH - 0.02, M.led, 1, houseG); l.castShadow = false; }
+	const gPer = named('Pergolado');
 	// pergolado amadeirado 3,71 × 2,00, altura 3,29, réguas 0,11 a cada 0,15
 	{
 		const px0 = 0.2, px1 = px0 + 3.71, pz1 = QH + 2.0, py = 3.29, pw = std({ map: T_.wood, color: 0x8a6a50, roughness: 0.6 });
-		for (const x of [px0, px1 - 0.11]) box(x, x + 0.11, 0, py - 0.11, pz1 - 0.11, pz1, pw, 1, houseG);   // pilares
-		box(px0, px1, py - 0.22, py - 0.11, pz1 - 0.11, pz1, pw, 1, houseG);                                 // viga da frente
-		box(px0, px1, py - 0.22, py - 0.11, QH, QH + 0.11, pw, 1, houseG);                                   // viga junto à casa
-		for (let x = px0; x < px1 - 0.05; x += 0.26) box(x, x + 0.11, py - 0.11, py, QH - 0.05, pz1 + 0.12, pw, 1, houseG);
+		for (const x of [px0, px1 - 0.11]) box(x, x + 0.11, 0, py - 0.11, pz1 - 0.11, pz1, pw, 1, gPer);   // pilares
+		box(px0, px1, py - 0.22, py - 0.11, pz1 - 0.11, pz1, pw, 1, gPer);                                 // viga da frente
+		box(px0, px1, py - 0.22, py - 0.11, QH, QH + 0.11, pw, 1, gPer);                                   // viga junto à casa
+		for (let x = px0; x < px1 - 0.05; x += 0.26) box(x, x + 0.11, py - 0.11, py, QH - 0.05, pz1 + 0.12, pw, 1, gPer);
 		// buganvília por cima
 		const flo = [std({ color: 0xd8409a, roughness: 0.8 }), std({ color: 0x3f7a35, roughness: 0.9 }), std({ color: 0xe66ab4, roughness: 0.8 })];
-		for (let i = 0; i < 140; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.035 + (i % 3) * 0.015, 1), flo[i % 3]); m.position.set(px0 + 0.1 + ((i * 0.618) % 1) * 3.5, py + 0.02 + (i % 4) * 0.025, QH + 0.05 + ((i * 0.377) % 1) * (i % 5 ? 1.2 : 2.05)); m.castShadow = true; houseG.add(m); }
+		for (let i = 0; i < 140; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.035 + (i % 3) * 0.015, 1), flo[i % 3]); m.position.set(px0 + 0.1 + ((i * 0.618) % 1) * 3.5, py + 0.02 + (i % 4) * 0.025, QH + 0.05 + ((i * 0.377) % 1) * (i % 5 ? 1.2 : 2.05)); m.castShadow = true; gPer.add(m); }
 	}
-	// área da frente: piso de concreto com juntas de grama (0,97 + 1,25…), cerca viva à direita, planta à esquerda
+	// área da frente: piso de concreto com juntas de grama (0,97 + 1,25…) e planta à esquerda
 	box(0, LOTW, -0.03, -0.005, QH, QF, M.conc, 2, houseG);
-	for (let d = 0.97; d < QF - QH - 0.5; d += 1.25) box(0, LOTW - 0.3, -0.008, -0.002, QF - d - 0.05, QF - d, M.grass, 1, houseG);
-	box(LOTW - 0.3, LOTW, -0.03, 0.08, QH + 0.05, QF, M.soil, 1, houseG);
-	const hedge = std({ color: 0x3d6b2e, roughness: 1 });
-	for (let z = QH + 0.35; z < QF - 0.2; z += 0.45) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.2, 2.4 + ((z * 7) % 1) * 0.6, 8), hedge); c.position.set(LOTW - 0.16, 1.3, z); c.castShadow = true; houseG.add(c); }
-	{ const n = root.children.length; birdOfParadise(0.55, QF - 0.7, 0.9); for (const c of root.children.slice(n)) houseG.add(c); }
+	for (let d = 0.97; d < QF - QH - 0.5; d += 1.25) box(0, LOTW, -0.008, -0.002, QF - d - 0.05, QF - d, M.grass, 1, houseG);
+	{ const g = named('Planta'), n = root.children.length; birdOfParadise(0.55, QF - 0.7, 0.9); for (const c of root.children.slice(n)) g.add(c); }
+	for (const g of houseG.children) if (g.userData.name) g.traverse(o => { if (o.isMesh && o.material === M.glass) o.userData.keepColor = true; });
 	// rodapé de porcelanato 7 cm
 	box(0.001, 0.012, 0, 0.07, 3.65, D + 0.5, M.porc, 0.8);
 	box(0, W, 0, 0.07, 0.001, 0.012, M.porc, 0.8);
@@ -888,6 +893,24 @@ export function start(el, ui) {
 		g.globalAlpha = 0.08; for (let i = 0; i < 2000; i++) { g.fillStyle = Math.random() < 0.5 ? '#000' : '#fff'; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 1); }
 		const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 	}
+	// janela genérica: largura w, altura h, cor do caixilho, folhas na horizontal e divisões na vertical (y = 0 no peitoril; frente para +z)
+	function win(w, h, col, nx, ny, wood) {
+		const g = new THREE.Group(), fm = wood ? std({ map: T_.wood, color: col, roughness: 0.5 }) : std({ color: col, roughness: 0.4, metalness: 0.3 }), f = 0.04;
+		box(-w / 2, w / 2, 0, f, -0.04, 0.04, fm, 1, g); box(-w / 2, w / 2, h - f, h, -0.04, 0.04, fm, 1, g);
+		box(-w / 2, -w / 2 + f, 0, h, -0.04, 0.04, fm, 1, g); box(w / 2 - f, w / 2, 0, h, -0.04, 0.04, fm, 1, g);
+		for (let i = 1; i < nx; i++) { const x = -w / 2 + w * i / nx; box(x - 0.015, x + 0.015, 0, h, -0.03, 0.03, fm, 1, g); }
+		for (let j = 1; j < ny; j++) { const y = h * j / ny; box(-w / 2, w / 2, y - 0.012, y + 0.012, -0.03, 0.03, fm, 1, g); }
+		const gl = box(-w / 2 + f, w / 2 - f, f, h - f, -0.006, 0.006, M.glass, 1, g); gl.userData.keepColor = true; gl.castShadow = false;
+		return g;
+	}
+	// pergolado genérico: largura w (x), fundo d (z a partir de 0, preso na parede), altura hh, réguas a cada passo
+	function pergola(w, d, hh, mat, step) {
+		const g = new THREE.Group();
+		for (const x of [-w / 2, w / 2 - 0.11]) box(x, x + 0.11, 0, hh - 0.11, d - 0.11, d, mat, 1, g);
+		box(-w / 2, w / 2, hh - 0.22, hh - 0.11, d - 0.11, d, mat, 1, g); box(-w / 2, w / 2, hh - 0.22, hh - 0.11, 0, 0.11, mat, 1, g);
+		for (let x = -w / 2; x < w / 2 - 0.05; x += step) box(x, x + 0.11, hh - 0.11, hh, -0.05, d + 0.12, mat, 1, g);
+		return g;
+	}
 	const CAT = {
 		pend_cone: { n: 'Pendente cone preto', hang: true, b() { const g = new THREE.Group(); cord(g, 0.75); const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.2, 0.26, 40, 1, true), std({ color: 0x1b1b1b, roughness: 0.45, metalness: 0.6, side: THREE.DoubleSide })); sh.position.y = -0.88; sh.castShadow = true; g.add(sh); lampLight(g, -0.92); return g; } },
 		pend_dome: { n: 'Pendente cúpula dourada', hang: true, b() { const g = new THREE.Group(); cord(g, 0.7); const sh = new THREE.Mesh(new THREE.SphereGeometry(0.24, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: 0xb08d57, roughness: 0.3, metalness: 0.85, side: THREE.DoubleSide })); sh.position.y = -0.94; sh.castShadow = true; g.add(sh); lampLight(g, -0.82); return g; } },
@@ -913,6 +936,16 @@ export function start(el, ui) {
 		poltrona: { n: 'Poltrona de madeira', b: () => capture(() => armchair(0, 0, 0)) },
 		cadeira: { n: 'Cadeira da mesa', b: () => capture(() => chair(0, 0, 0)) },
 		puff: { n: 'Puff redondo', b() { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.23, 0.4, 40), std({ color: 0xb9a588, roughness: 0.95 })); m.position.y = 0.2; m.castShadow = true; g.add(m); return g; } },
+		jan_vert: { n: 'Janela vertical preta 0,80 × 1,80', y: 0.4, b: () => win(0.8, 1.8, 0x1e1e1e, 2, 2) },
+		jan_4f: { n: 'Janela de correr 4 folhas 1,50 × 1,10', y: 1.0, b: () => win(1.5, 1.1, 0xf2f2f0, 4, 1) },
+		jan_madeira: { n: 'Janela de madeira 1,20 × 1,10', y: 1.0, b: () => win(1.2, 1.1, 0x8a6a4a, 2, 1, true) },
+		jan_basc: { n: 'Janela basculante 0,60 × 0,60', y: 1.5, b: () => win(0.6, 0.6, 0x2a2a2a, 1, 3) },
+		jan_alta: { n: 'Janela alta estreita 0,30 × 1,20', y: 0.9, b: () => win(0.3, 1.2, 0x1e1e1e, 1, 2) },
+		porta_piv: { n: 'Porta pivotante de madeira 1,10 × 2,40', b() { const g = new THREE.Group(); const m = box(-0.55, 0.55, 0, 2.4, -0.03, 0.03, std({ map: T_.wood, color: 0x9a7a5a, roughness: 0.5 }), 1, g); m.userData.keepMap = true; box(0.35, 0.38, 0.6, 1.8, 0.03, 0.08, M.black, 1, g); return g; } },
+		perg_madeira: { n: 'Pergolado de madeira 3,70 × 2,00', b: () => pergola(3.71, 2.0, 3.29, std({ map: T_.wood, color: 0x8a6a50, roughness: 0.6 }), 0.26) },
+		perg_metal: { n: 'Pergolado de metal preto 3,00 × 2,50', b: () => pergola(3.0, 2.5, 2.9, std({ color: 0x1e1e1e, roughness: 0.4, metalness: 0.6 }), 0.2) },
+		perg_vidro: { n: 'Pergolado de madeira com vidro 3,70 × 2,00', b() { const g = pergola(3.71, 2.0, 3.29, std({ map: T_.wood, color: 0x8a6a50, roughness: 0.6 }), 0.5); const v = box(-1.85, 1.85, 3.3, 3.31, 0, 2.0, phys({ color: 0xffffff, roughness: 0.05, transmission: 0.9, thickness: 0.01 }), 1, g); v.userData.keepColor = true; return g; } },
+		arandela: { n: 'Arandela preta de parede', y: 1.7, b() { const g = new THREE.Group(); box(-0.05, 0.05, 0, 0.18, 0, 0.1, M.black, 1, g); const b = box(-0.03, 0.03, -0.02, 0, 0.02, 0.08, M.bulb, 1, g); b.castShadow = false; lampLight(g, -0.1); return g; } },
 		banqueta: { n: 'Banqueta alta', b() { const g = new THREE.Group(); cyl(0.19, 0.19, 0.04, M.chairWood, 0, 0.75, 0, 32, g); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, l = cyl(0.012, 0.012, 0.76, M.black, Math.cos(a) * 0.14, 0.37, Math.sin(a) * 0.14, 8, g); l.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12); } const r = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.008, 6, 32), M.black); r.rotation.x = Math.PI / 2; r.position.y = 0.28; g.add(r); return g; } }
 	};
 
@@ -975,17 +1008,17 @@ export function start(el, ui) {
 		return g;
 	}
 	// onde colocar: no chão à frente da câmera; itens de teto vão para o teto; "trocar o pendente" vai para o lugar do pendente da mesa
-	function placeFor(hang, replacePend) {
+	function placeFor(hang, replacePend, baseY = 0) {
 		if (replacePend) return { x: tx, y: H, z: tz };
 		// o ponto para onde a câmera olha, mantido dentro do terreno
 		const p = controls.target.clone();
 		p.x = THREE.MathUtils.clamp(p.x, 0.4, LOTW - 0.4); p.z = THREE.MathUtils.clamp(p.z, 0.4, houseG.visible ? QF - 0.4 : PATIO - 0.4);
-		return { x: +p.x.toFixed(2), y: hang ? H : 0, z: +p.z.toFixed(2) };
+		return { x: +p.x.toFixed(2), y: hang ? H : baseY, z: +p.z.toFixed(2) };
 	}
 	let nextId = added.reduce((m, a) => Math.max(m, a.id), 0) + 1;
 	async function addItem(spec) {
 		const hang = spec.type === 'cat' ? !!CAT[spec.key].hang : !!spec.hang;
-		const rec = { id: nextId++, type: spec.type, key: spec.key, size: spec.size, hang, bg: spec.bg, replacePend: !!spec.replacePend, name: spec.name || (spec.type === 'cat' ? CAT[spec.key].n : spec.type === 'glb' ? 'Modelo 3D' : 'Foto'), ...placeFor(hang, spec.replacePend), r: 0, e: {} };
+		const rec = { id: nextId++, type: spec.type, key: spec.key, size: spec.size, hang, bg: spec.bg, replacePend: !!spec.replacePend, name: spec.name || (spec.type === 'cat' ? CAT[spec.key].n : spec.type === 'glb' ? 'Modelo 3D' : 'Foto'), ...placeFor(hang, spec.replacePend, spec.type === 'cat' ? CAT[spec.key].y || 0 : 0), r: 0, e: {} };
 		if (spec.blob) { rec.file = 'f' + rec.id + '-' + Date.now(); await IDB.put(rec.file, spec.blob); }
 		const g = await spawn(rec);
 		added.push(rec); saveAdded();
@@ -998,16 +1031,21 @@ export function start(el, ui) {
 
 	// ---- barra de edição
 	const bar = document.createElement('div'); bar.className = 'editbar'; bar.hidden = true; el.appendChild(bar);
-	const SW = ['#f2f0eb', '#d9d2c5', '#c9b79c', '#8a6a4a', '#5a5a5a', '#1f1f1f', '#7f8f6a', '#b36a4a'];
-	bar.innerHTML = `<p class="eb-t">Clique num item da maquete, ou use Adicionar</p><div class="eb-r" hidden><button data-a="del">Remover</button><button data-a="ry">Girar 15°</button><button data-a="ry90">90°</button><button data-a="up">Subir</button><button data-a="dn">Descer</button><button data-a="big">Maior</button><button data-a="small">Menor</button><button data-a="mx-">◀</button><button data-a="mz-">▲</button><button data-a="mz">▼</button><button data-a="mx">▶</button><span class="eb-sw">${SW.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</span><button data-a="reset">Voltar ao original</button></div>`;
+	const SW = [['#eef0ee', 'Branco gelo'], ['#e5d8c4', 'Bala de coco'], ['#d9c7a6', 'Areia'], ['#cfcac0', 'Fendi'], ['#b9b6b0', 'Cinza'], ['#5a5a5a', 'Grafite'], ['#1f1f1f', 'Preto'], ['#9aa88a', 'Verde sálvia'], ['#b36a4a', 'Terracota'], ['#2f5d6b', 'Azul petróleo'], ['#8a6a4a', 'Madeira'], ['#d9a441', 'Mostarda']];
+	bar.innerHTML = `<p class="eb-t">Clique num item da maquete, ou use Adicionar</p><div class="eb-r" hidden><button data-a="del">Remover</button><button data-a="ry">Girar 15°</button><button data-a="ry90">90°</button><button data-a="up">Subir</button><button data-a="dn">Descer</button><button data-a="big">Maior</button><button data-a="small">Menor</button><button data-a="mx-">◀</button><button data-a="mz-">▲</button><button data-a="mz">▼</button><button data-a="mx">▶</button><span class="eb-sw">${SW.map(([c, n]) => `<button data-c="${c}" style="background:${c}" title="${n}" aria-label="Cor ${n}"></button>`).join('')}<label class="eb-pick" title="Escolher qualquer cor">Outra cor<input type="color" value="#d9c7a6"></label></span><button data-a="reset">Voltar ao original</button></div>`;
 	const ebT = bar.querySelector('.eb-t'), ebR = bar.querySelector('.eb-r');
 	function select(o) {
 		sel = o; ebR.hidden = !o;
-		if (o) { selBox.setFromObject(o); selBox.visible = true; ebT.textContent = (o.userData.addId != null ? (added.find(a => a.id === o.userData.addId) || {}).name + ': ' : 'Item selecionado: ') + 'arraste para mover, ou use os botões'; }
+		if (o) { selBox.setFromObject(o); selBox.visible = true; ebT.textContent = (o.userData.addId != null ? (added.find(a => a.id === o.userData.addId) || {}).name + ': ' : o.userData.name ? o.userData.name + ': ' : 'Item selecionado: ') + 'arraste para mover, ou use os botões'; }
 		else { selBox.visible = false; ebT.textContent = 'Clique num item da maquete, ou use Adicionar'; }
 		need = true;
 	}
 	const r2 = v => Math.round(v * 100) / 100;
+	bar.addEventListener('input', ev => {
+		if (!sel || ev.target.type !== 'color') return;
+		recFor(sel).color = ev.target.value; applyEdit(sel); saveEdits(); saveAdded(); shadowDirty = true; need = true;
+		ui.onEdits && ui.onEdits(countEdits());
+	});
 	bar.addEventListener('click', async ev => {
 		const b = ev.target.closest('button'); if (!b || !sel) return;
 		const e = recFor(sel), a = b.dataset.a;
